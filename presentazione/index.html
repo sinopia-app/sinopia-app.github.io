@@ -44,9 +44,9 @@ h1,h2,h3,h4{font-stretch:125%;font-weight:700;letter-spacing:-.015em;line-height
 .bar .brand{display:flex;align-items:center;gap:10px;font-stretch:125%;font-weight:600;color:var(--ink)}
 .bar .brand svg{height:22px;width:auto}
 .ticks{flex:1;display:flex;gap:3px;height:10px}
-.ticks i{flex:1 1 0;position:relative;border:1.5px dashed var(--giunto);transition:flex-grow .55s cubic-bezier(.4,0,.2,1),background-color .45s ease,border-color .45s ease}
+.ticks i{flex:1 1 0;position:relative;border:1.5px dashed var(--giunto);transition:background-color .45s ease,border-color .45s ease}
 .ticks i.done{background:var(--ink);border-color:var(--ink)}
-.ticks i.now{flex-grow:3;border-color:transparent}
+.ticks i.now{border-color:transparent}
 .mano{position:absolute;inset:-3px -2px;width:calc(100% + 4px);height:calc(100% + 6px);overflow:visible;pointer-events:none}
 .mano path{fill:none;stroke:var(--sinopia);stroke-linecap:round;stroke-linejoin:round}
 body.dark .mano path{stroke:#E0775A}
@@ -113,6 +113,13 @@ body.dark .mano path{stroke:#E0775A}
 .lanes div:last-child{border:0}
 .lanes h3{font-size:27px}.lanes p{color:var(--ink2);font-size:18px;flex:1}
 .lanes .chip{margin-right:6px}
+.lanes .lane-ic{width:64px;height:64px;display:block;margin-bottom:6px;color:var(--ts-ink);overflow:visible}
+.ts-p{fill:currentColor;stroke:currentColor;stroke-linejoin:miter;stroke-miterlimit:10}
+.ts-h{fill:none;stroke:none}
+.lanes .lane-ic.vuota{border:2px dashed var(--giunto);width:52px;height:52px;margin:6px 6px 12px}
+.lanes .lane-ic.decision{--ts-ink:oklch(0.5127 0.1011 133.19)}.lanes .lane-ic.question{--ts-ink:oklch(0.5474 0.0715 310.58)}.lanes .lane-ic.task{--ts-ink:oklch(0.6159 0.0536 61.56)}.lanes .lane-ic.risk{--ts-ink:oklch(0.4926 0.1 15.54)}
+/* 10: esempio in un riquadro */
+.tree-card .tree{border-top:0;margin-top:4px}.tree-card .tree .row:last-child{border-bottom:0}
 /* due colonne */
 .two{display:grid!important;grid-template-columns:1fr 1fr;gap:88px;align-items:center}
 .two.on{display:grid!important}
@@ -129,7 +136,7 @@ body.dark .mano path{stroke:#E0775A}
 .head2 .lead{font-size:20px}
 .fresco{flex:1;display:grid;grid-template-columns:1fr 1fr;background:var(--carta);border:1.5px solid var(--giunto);border-radius:10px;overflow:hidden;position:relative}
 .fresco:after{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;width:3px;background:repeating-linear-gradient(var(--giunto) 0 8px,transparent 8px 13px);transform:rotate(1.2deg)}
-.inked{background:var(--carta);border-right:1.5px dashed var(--giunto);padding:30px 40px}
+.inked{background:var(--carta);padding:30px 40px}
 .inked h3,.drawn h3{font-size:32px}
 .meta{font-size:14px;color:var(--ink2);margin:6px 0 8px}
 .rule{display:flex;gap:14px;margin-top:14px;font-size:18px;line-height:1.4}
@@ -387,12 +394,13 @@ body.dark .bar{color:#bdb5a6}body.dark .bar .brand path[fill="#121212"]{fill:#E9
 
 <section class="s">
   <h2 class="title">Il registro non è un archivio: dice che cosa c'è da fare.</h2>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="ts-decision-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M5.3 5.5L5.3 13.8L25.1 18.2L27.6 5.5Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M41.8 27.7L42.3 26L42.6 24.3L42.7 22.5L42.7 5.5L32.7 5.5L29.9 19.2L30.4 19.3L30.1 20.2Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M5.4 24.3L5.7 26L6.2 27.6L6.8 29.2L7.7 30.7L8.7 32.2L10 33.7L11.4 35.1L13.1 36.4L14.9 37.7L17.1 39L23.6 23L5.3 18.9L5.3 22.5Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M24 42.4L26.3 41.4L28.8 40.2L31 39L33.1 37.7L34.9 36.4L36.6 35.1L38 33.7L39.3 32.1L28.2 24.9L21.5 41.3Z"/><path class="ts-h" style="stroke-width:2.4" d="M25.8 30.9L33.5 28.4M22.9 37.8L38.9 32.6"/></symbol><symbol id="ts-question-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M24.3 3.8L21.5 3.9L20.3 4.1L17.9 4.8L16.8 5.2L14.6 6.3L12.5 7.7L11.6 8.5L10.7 9.3L9 11.2L8.3 12.2L7.1 14.3L6.6 15.4L5.8 17.8L5.3 20.3L22.7 19.1Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M42.5 19L41.9 16.6L40.9 14.3L39.7 12.2L38.2 10.2L36.4 8.5L34.5 7L32.3 5.7L31.2 5.2L29.2 4.5L27.9 18.7L27.8 20.1L42.2 27.6L42.5 26.3L42.8 23.9L42.8 21.4Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M5.5 26.3L6.1 28.7L7.1 31L8.3 33.1L9.1 34.2L5.8 43.5L15.8 39.6L17.9 40.5L19.5 41L22.1 24.2L5.3 25.3Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M24.5 41.5L26.5 41.4L28.9 40.9L31.2 40.1L33.4 39L35.5 37.6L37.3 36L39 34.1L40.2 32.3L27 25.3Z"/><path class="ts-h" style="stroke-width:2.4" d="M26.2 30.7L33.1 28.5M25.2 37.1L40.1 32.2"/></symbol><symbol id="ts-task-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M5.2 6.8L5.2 20.2L21 21.7L20.7 6.8Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M25.8 14.3L26 22.2L26.3 22.2L26.2 23.1L42.8 31.9L42.8 14.3Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M18.7 41.2L20.7 26.7L5.2 25.2L5.2 41.2Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M42.8 37.5L25.5 28.3L23.7 41.2L42.8 41.2Z"/><path class="ts-h" style="stroke-width:2.4" d="M25.1 31.1L28.6 30M24.2 37.4L35.6 33.7M30.9 41.2L42.6 37.4"/></symbol><symbol id="ts-risk-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M24 2.7L9.9 30.9L21.6 28.8L25.8 6.3Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M29.5 13.8L27 27.9L26.5 30.1L45.9 46.5Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M17.7 46.5L20.5 34.1L7.1 36.5L2.1 46.5Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M38.1 46.5L25.3 35.6L22.8 46.5Z"/><path class="ts-h" style="stroke-width:2.4" d="M24.9 37.1L26.5 36.6M23.5 43.6L31.6 41M33.1 46.5L36.7 45.3"/></symbol></defs></svg>
   <div class="lanes">
-    <div><h3>Da decidere</h3><p>Le scelte ancora aperte.</p><span class="chip d">D-9</span><span class="chip d">D-11</span></div>
-    <div><h3>Da rispondere</h3><p>Le domande in attesa, con la persona a cui vanno fatte.</p><span class="chip q">Q-7</span><span class="chip q">Q-12</span><span class="chip q">Q-14</span></div>
-    <div><h3>Da fare</h3><p>Le attività, con responsabile e scadenza.</p><span class="chip t">T-4</span><span class="chip t">T-6</span></div>
-    <div><h3>Da tenere d'occhio</h3><p>I rischi.</p><span class="chip k">RK-1</span></div>
-    <div><h3>Da smistare</h3><p>Ciò che va ancora sistemato.</p><span class="chip n">3</span></div>
+    <div><svg class="lane-ic decision" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-decision-mid"/></svg><h3>Da decidere</h3><p>Le scelte ancora aperte.</p><span class="chip d">D-9</span><span class="chip d">D-11</span></div>
+    <div><svg class="lane-ic question" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-question-mid"/></svg><h3>Da rispondere</h3><p>Le domande in attesa, con la persona a cui vanno fatte.</p><span class="chip q">Q-7</span><span class="chip q">Q-12</span><span class="chip q">Q-14</span></div>
+    <div><svg class="lane-ic task" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-task-mid"/></svg><h3>Da fare</h3><p>Le attività, con responsabile e scadenza.</p><span class="chip t">T-4</span><span class="chip t">T-6</span></div>
+    <div><svg class="lane-ic risk" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-risk-mid"/></svg><h3>Da tenere d'occhio</h3><p>I rischi.</p><span class="chip k">RK-1</span></div>
+    <div><span class="lane-ic vuota" aria-hidden="true"></span><h3>Da smistare</h3><p>Ciò che va ancora sistemato.</p><span class="chip n">3</span></div>
   </div>
   <p class="aside-line">Si consulta per modulo o come elenco, si filtra e si cerca anche a parole.</p>
 </section>
@@ -407,13 +415,15 @@ body.dark .bar{color:#bdb5a6}body.dark .bar .brand path[fill="#121212"]{fill:#E9
       <li>Il modulo è anche l'unità che il cliente valida.</li>
     </ul>
   </div>
-  <div class="tree">
+  <div class="agenda tree-card">
+    <p class="agh"><b>Mappa dei moduli</b><span>Portale ordini · Esempio</span></p>
+    <div class="tree">
     <div class="row"><span>Ordini</span><span>34 elementi · 2 da decidere</span></div>
     <div class="row sub"><span>Approvazioni</span><span>9 elementi</span></div>
     <div class="row sub"><span>Resi</span><span class="open">da consolidare</span></div>
     <div class="row"><span>Anagrafiche</span><span>21 elementi · validato</span></div>
     <div class="row"><span>Fatturazione</span><span>12 elementi</span></div>
-    <p class="ex">Esempio · progetto «Portale ordini»</p>
+    </div>
   </div>
 </section>
 
@@ -639,7 +649,7 @@ function drawSlide(sl){
   sl.querySelectorAll('.illu svg').forEach(svg=>{const els=[...svg.querySelectorAll('path,polygon')];els.forEach((e,k)=>{const t=(.3+k*.07).toFixed(2)+'s';if(e.getAttribute('stroke')){e.setAttribute('pathLength','1');e.classList.add('tr');e.style.setProperty('--t',t);e.style.setProperty('--d',(.35+Math.random()*.4).toFixed(2)+'s')}else{e.classList.add('fl');e.style.setProperty('--t',t)}});const c=svg.cloneNode(true);svg.replaceWith(c)});
   sl.querySelectorAll('.drawn .ln').forEach((e,k)=>pill(e,.5+k*.18));
 }
-let prevTimer;let show=function(i){const prev=cur;cur=Math.max(0,Math.min(slides.length-1,i));if(prev===cur&&slides[cur].classList.contains('on'))return;{const bg=getComputedStyle(slides[cur]).backgroundColor;document.body.style.backgroundColor=(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')?bg:'';}slides.forEach(s=>s.classList.remove('prev'));if(slides[prev]&&prev!==cur)slides[prev].classList.add('prev');clearTimeout(prevTimer);prevTimer=setTimeout(()=>slides.forEach(s=>s.classList.remove('prev')),500);slides.forEach((s,k)=>s.classList.toggle('on',k===cur));[...ticks.children].forEach((t,k)=>{t.className=k<cur?'done':k===cur?'now':''});num.textContent=String(cur+1).padStart(2,'0')+' / '+slides.length;document.body.classList.toggle('dark',slides[cur].classList.contains('close'));document.getElementById('bar').style.display=cur===0?'none':'';history.replaceState(null,'','#'+(cur+1));ticks.querySelectorAll('.mano').forEach(x=>x.remove());const n=slides.length,tw=(ticks.offsetWidth-3*(n-1))*3/(n+2);hatch(ticks.children[cur],.15,7,tw);drawSlide(slides[cur])};
+let prevTimer;let show=function(i){const prev=cur;cur=Math.max(0,Math.min(slides.length-1,i));if(prev===cur&&slides[cur].classList.contains('on'))return;{const bg=getComputedStyle(slides[cur]).backgroundColor;document.body.style.backgroundColor=(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')?bg:'';}slides.forEach(s=>s.classList.remove('prev'));if(slides[prev]&&prev!==cur)slides[prev].classList.add('prev');clearTimeout(prevTimer);prevTimer=setTimeout(()=>slides.forEach(s=>s.classList.remove('prev')),500);slides.forEach((s,k)=>s.classList.toggle('on',k===cur));[...ticks.children].forEach((t,k)=>{t.className=k<cur?'done':k===cur?'now':''});num.textContent=String(cur+1).padStart(2,'0')+' / '+slides.length;document.body.classList.toggle('dark',slides[cur].classList.contains('close'));document.getElementById('bar').style.display=cur===0?'none':'';history.replaceState(null,'','#'+(cur+1));ticks.querySelectorAll('.mano').forEach(x=>x.remove());hatch(ticks.children[cur],.15,7);drawSlide(slides[cur])};
 function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);stage.style.transform='translate(-50%,-50%) scale('+k+')'}
 addEventListener('resize',fit);fit();
 addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);});
