@@ -1,34 +1,889 @@
 <!doctype html>
-<html lang="it">
+<html lang="it" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sinopia</title>
-<meta name="description" content="Sinopia trasforma call, mail e chat di progetto in un registro di requisiti, decisioni e punti aperti.">
+<title>Sinopia · Dalle call al registro di progetto</title>
+<meta name="description" content="Sinopia trasforma call, mail e chat di progetto in un registro strutturato. Ogni elemento nasce da una citazione della fonte e nulla entra senza l'approvazione di una persona. Si installa presso di voi.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F4EFE6">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon.ico" sizes="any">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-html,body{margin:0;height:100%}
-body{background:#F4EFE6;color:#121212;font-family:Archivo,system-ui,sans-serif;display:grid;place-items:center;padding:32px;box-sizing:border-box}
-main{max-width:640px}
-.logo svg{width:min(320px,70vw);height:auto;display:block}
-h1{font-stretch:125%;font-weight:700;font-size:clamp(28px,4.4vw,44px);line-height:1.1;margin:40px 0 16px;letter-spacing:-.01em}
-p{font-size:19px;line-height:1.5;color:#4A453D;margin:0 0 32px}
-a.cta{display:inline-block;color:#121212;font-weight:600;font-size:19px;text-decoration:none;border-bottom:2px solid #A83A22;padding-bottom:2px}
-a.cta:hover,a.cta:focus-visible{color:#A83A22}
-a.cta:focus-visible{outline:2px solid #A83A22;outline-offset:4px}
+@font-face{font-family:"Archivo";src:url("fonts/archivo-latin.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-latin.woff2") format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+
+@property --f1{syntax:"<number>";inherits:true;initial-value:.12}
+@property --f2{syntax:"<number>";inherits:true;initial-value:.12}
+@property --f3{syntax:"<number>";inherits:true;initial-value:.12}
+@property --f4{syntax:"<number>";inherits:true;initial-value:.12}
+@property --h{syntax:"<number>";inherits:true;initial-value:0}
+
+:root{
+  /* Marchio «Giornate» */
+  --inchiostro:#121212;
+  --sinopia:#A83A22;
+  --sinopia-scuro:#E0775A;
+  --calce:#E9E8E4;
+  /* Materia della pagina */
+  --carta:#F4EFE6;
+  --intonaco:#E9E3D6;
+  --testo-2:#4A453D;
+  --giunto:#CFC6B5;
+  --calce-2:#A9A69E;
+  --giunto-scuro:#3A3833;
+  /* Pigmenti dei tipi del registro (DESIGN.md, frontmatter colors) */
+  --t-requirement:oklch(0.5581 0.1112 256.22);--t-requirement-surface:oklch(0.94 0.025 256.22);--t-requirement-ink:oklch(0.38 0.06 256.22);
+  --t-decision:oklch(0.5127 0.1011 133.19);--t-decision-surface:oklch(0.94 0.03 133.19);--t-decision-ink:oklch(0.38 0.06 133.19);
+  --t-open_point:oklch(0.635 0.1035 86.59);--t-open_point-surface:oklch(0.94 0.03 86.59);--t-open_point-ink:oklch(0.38 0.06 86.59);
+  --t-question:oklch(0.5474 0.0715 310.58);--t-question-surface:oklch(0.94 0.03 310.58);--t-question-ink:oklch(0.38 0.06 310.58);
+  --t-task:oklch(0.6159 0.0536 61.56);--t-task-surface:oklch(0.94 0.03 61.56);--t-task-ink:oklch(0.38 0.06 61.56);
+  --t-risk:oklch(0.4926 0.1 15.54);--t-risk-surface:oklch(0.94 0.03 15.54);--t-risk-ink:oklch(0.38 0.06 15.54);
+  --t-glossary:oklch(0.6252 0.0627 192.93);--t-glossary-surface:oklch(0.94 0.03 192.93);--t-glossary-ink:oklch(0.38 0.06 192.93);
+  --t-screen-surface:oklch(0.94 0.03 350);--t-screen-ink:oklch(0.38 0.06 350);
+  --t-attachment-surface:oklch(0.94 0.03 290);--t-attachment-ink:oklch(0.38 0.06 290);
+  --t-decision-dark-surface:oklch(0.3 0.035 132.05);--t-decision-dark-ink:oklch(0.88 0.04 132.05);
+
+  --sans:"Archivo",ui-sans-serif,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --gutter:clamp(20px,4.5vw,56px);
+  --max:1240px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:88px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--carta);color:var(--inchiostro);font-family:var(--sans);font-size:1.0625rem;line-height:1.6;font-stretch:100%;font-weight:400;font-kerning:normal;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+img,svg{display:block}
+h1,h2,h3{font-family:var(--sans);font-stretch:125%;margin:0;text-wrap:balance;color:inherit}
+h1{font-weight:560;font-size:clamp(2.05rem,1.05rem + 3.4vw,4rem);line-height:1.05;letter-spacing:-.012em}
+h2{font-weight:560;font-size:clamp(1.65rem,1.05rem + 2.1vw,2.75rem);line-height:1.08;letter-spacing:-.01em}
+h3{font-weight:600;font-size:1.125rem;line-height:1.3}
+p{margin:0;text-wrap:pretty}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
+a:hover{text-decoration-thickness:2px}
+code,kbd,.mono{font-family:var(--mono);font-size:.86em;font-weight:450}
+::selection{background:var(--inchiostro);color:var(--carta)}
+html{scrollbar-color:#8C857A var(--carta)}
+input{caret-color:var(--inchiostro)}
+pre{scrollbar-color:var(--calce-2) transparent;scrollbar-width:thin}
+.scura ::selection{background:var(--calce);color:var(--inchiostro)}
+:focus-visible{outline:2px solid var(--inchiostro);outline-offset:3px;border-radius:1px}
+.scura :focus-visible{outline-color:var(--calce)}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--gutter)}
+
+/* Salta al contenuto */
+.salta{position:absolute;left:var(--gutter);top:-100px;z-index:50;background:var(--inchiostro);color:var(--carta);padding:.6rem 1rem;font-weight:600;text-decoration:none}
+.salta:focus{top:12px}
+
+/* Bottoni */
+.btn{display:inline-flex;align-items:center;gap:.6em;min-height:48px;padding:.75rem 1.25rem;border:0;border-radius:2px;background:var(--inchiostro);color:var(--carta);font:inherit;font-stretch:112%;font-weight:600;font-size:1rem;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease)}
+.btn:hover{background:#2E2B27;text-decoration:none}
+.btn svg{width:1.05em;height:1.05em;flex:none;transition:transform .25s var(--ease)}
+.btn:hover svg{transform:translateX(3px)}
+.scura .btn{background:var(--calce);color:var(--inchiostro)}
+.scura .btn:hover{background:#FFFFFF}
+.link-freccia{display:inline-flex;align-items:center;gap:.45em;font-weight:600;font-stretch:112%;text-decoration:underline;text-decoration-color:var(--giunto);min-height:48px}
+.link-freccia:hover{text-decoration-color:currentColor}
+.link-freccia svg{width:1em;height:1em}
+
+/* Intestazione */
+.testata{position:sticky;top:0;z-index:20;background:var(--carta)}
+.testata::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--giunto);opacity:0;transition:opacity .2s}
+.testata.staccata::after{opacity:1}
+.testata .wrap{display:flex;align-items:center;gap:2rem;min-height:76px}
+.testata .marchio{display:block;width:152px;flex:none}
+.testata .marchio svg{width:100%;height:auto}
+.testata nav{margin-left:auto}
+.testata nav ul{display:flex;gap:.25rem;list-style:none;margin:0;padding:0}
+.testata nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .7rem;font-size:.95rem;font-weight:500;text-decoration:none;color:var(--testo-2)}
+.testata nav a:hover{color:var(--inchiostro);text-decoration:underline}
+.testata .btn{min-height:44px;padding:.6rem 1rem;font-size:.95rem}
+@media (max-width:900px){.testata nav{display:none}.testata .btn{margin-left:auto}}
+@media (max-width:420px){.testata .marchio{width:124px}.testata .btn{padding:.55rem .8rem;font-size:.9rem}}
+
+/* Giunti tra le sezioni: il filetto spezzato dei giunti del simbolo */
+.giunto{height:14px;color:var(--giunto)}
+.giunto svg{width:100%;height:100%;overflow:visible}
+.giunto path{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
+
+section{padding-block:clamp(56px,7.5vw,108px)}
+.intro-sezione{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,64px);align-items:end;margin-bottom:clamp(36px,5vw,64px)}
+.intro-sezione p{color:var(--testo-2);max-width:52ch}
+@media (max-width:820px){.intro-sezione{grid-template-columns:minmax(0,1fr)}}
+
+/* HERO */
+.hero{padding-block:clamp(28px,5vw,72px) clamp(64px,8vw,112px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,6.4fr) minmax(0,5.6fr);grid-template-rows:auto 1fr;gap:clamp(28px,4.5vw,72px) clamp(28px,4.5vw,72px);align-items:start}
+.hero .proposta{grid-column:2;grid-row:1 / span 2}
+.hero-testo{padding-top:clamp(0px,2.4vw,40px)}
+.hero-testo .sotto{margin-top:1.6rem;font-size:clamp(1.0625rem,1rem + .3vw,1.2rem);line-height:1.55;color:var(--testo-2);max-width:46ch}
+.hero-azioni{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;margin-top:2.25rem}
+.hero-nota{grid-column:1;grid-row:2;align-self:start;margin-top:0;display:flex;gap:.9rem;align-items:center;font-size:.95rem;color:var(--testo-2);max-width:44ch}
+.hero-nota svg{width:40px;height:40px;flex:none}
+@media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}.hero-testo{padding-top:0}.hero .proposta,.hero-nota{grid-column:1;grid-row:auto}}
+
+/* Proposta d'esempio */
+.proposta{background:var(--intonaco);clip-path:polygon(0 1.4%,100% 0,100% 100%,0 100%);padding:clamp(22px,2.6vw,34px) clamp(18px,2.4vw,32px) clamp(20px,2.4vw,30px)}
+.proposta-testa{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem 1rem;padding-bottom:.9rem;border-bottom:1px solid var(--giunto)}
+.proposta-testa h2{font-size:1.0625rem;font-stretch:112%;font-weight:600;letter-spacing:0;line-height:1.3}
+.esempio{display:inline-block;font-size:.8rem;font-weight:600;font-stretch:112%;padding:.15rem .5rem;border:1px solid currentColor;border-radius:2px;color:var(--testo-2);line-height:1.4}
+.fonte{margin:1.1rem 0 0;padding:0}
+.fonte-riga{display:flex;flex-wrap:wrap;gap:.2rem .75rem;font-size:.85rem;color:var(--testo-2)}
+.fonte-riga .mono{color:var(--inchiostro)}
+.fonte blockquote{margin:.55rem 0 0;padding:0;font-size:clamp(1.05rem,.98rem + .35vw,1.2rem);line-height:1.5;font-weight:450}
+.fonte blockquote p::before{content:"«"}
+.fonte blockquote p::after{content:"»"}
+.ops-titolo{margin-top:1.4rem;font-size:.85rem;color:var(--testo-2);display:flex;justify-content:space-between;gap:1rem}
+.ops{list-style:none;margin:.5rem 0 0;padding:0}
+.op{display:grid;grid-template-columns:44px minmax(0,1fr);gap:.2rem 1rem;padding:1rem 0;border-top:1px solid var(--giunto)}
+.op:first-child{border-top:0}
+.op .ts{width:44px;height:44px;grid-column:1;grid-row:1 / span 6;margin-top:.15rem}
+.op > :not(.ts){grid-column:2}
+.op-azioni:empty{display:none}
+.op-tipo{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;font-size:.85rem;color:var(--testo-2)}
+.op-titolo{font-weight:550;font-size:1.02rem;line-height:1.4}
+.op-titolo.modificato::after{content:" · modificato";font-weight:400;font-size:.85rem;color:var(--testo-2)}
+.op[data-stato="rifiutata"] .op-titolo{text-decoration:line-through;text-decoration-thickness:1px;color:var(--testo-2)}
+.op-meta{font-size:.85rem;color:var(--testo-2)}
+.op-azioni{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+.op-esito{margin-top:.45rem;font-size:.9rem;display:flex;align-items:flex-start;gap:.4rem}
+.op-esito:empty{display:none}
+.op-esito svg{width:1.05em;height:1.05em;flex:none;margin-top:.22em}
+.mini{display:inline-flex;align-items:center;min-height:36px;padding:.35rem .8rem;border-radius:2px;border:1px solid var(--inchiostro);background:transparent;color:var(--inchiostro);font:inherit;font-size:.9rem;font-weight:600;font-stretch:108%;cursor:pointer;transition:background-color .15s,color .15s}
+.mini:hover{background:var(--inchiostro);color:var(--intonaco)}
+.mini--piena{background:var(--inchiostro);color:var(--intonaco)}
+.mini--piena:hover{background:#2E2B27}
+@media (max-width:480px){.op{grid-template-columns:34px minmax(0,1fr);gap:.2rem .8rem}.op .ts{width:34px;height:34px}.mini{padding:.35rem .6rem}.op-azioni{gap:.3rem}}
+.mini--testo{border-color:transparent;text-decoration:underline;text-underline-offset:.2em}
+.mini--testo:hover{background:transparent;color:var(--inchiostro);text-decoration-thickness:2px}
+.campo{display:grid;gap:.35rem;margin-top:.55rem;width:100%}
+.campo label{font-size:.85rem;font-weight:600}
+.campo input{font:inherit;font-size:.95rem;padding:.55rem .65rem;min-height:40px;border:1px solid var(--testo-2);border-radius:2px;background:var(--carta);color:var(--inchiostro);width:100%}
+.campo input:focus-visible{outline:2px solid var(--inchiostro);outline-offset:1px}
+.campo .errore{font-size:.85rem;color:var(--sinopia);font-weight:600}
+.campo .errore:empty{display:none}
+.proposta-piede{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.5rem;padding-top:.9rem;border-top:1px solid var(--giunto);font-size:.85rem;color:var(--testo-2)}
+.no-js .op-azioni,.no-js .proposta-piede button{display:none}
+.js .solo-senza-js{display:none}
+
+/* Chip dei codici */
+.chip{display:inline-flex;align-items:center;font-family:var(--mono);font-weight:500;font-size:.8rem;line-height:1;padding:.32em .5em .3em;border-radius:4px;white-space:nowrap;background:var(--cs);color:var(--ci)}
+.chip[hidden]{display:none}
+[data-tipo="requirement"]{--cs:var(--t-requirement-surface);--ci:var(--t-requirement-ink);--ts-ink:var(--t-requirement)}
+[data-tipo="decision"]{--cs:var(--t-decision-surface);--ci:var(--t-decision-ink);--ts-ink:var(--t-decision)}
+[data-tipo="open_point"]{--cs:var(--t-open_point-surface);--ci:var(--t-open_point-ink);--ts-ink:var(--t-open_point)}
+[data-tipo="question"]{--cs:var(--t-question-surface);--ci:var(--t-question-ink);--ts-ink:var(--t-question)}
+[data-tipo="task"]{--cs:var(--t-task-surface);--ci:var(--t-task-ink);--ts-ink:var(--t-task)}
+[data-tipo="risk"]{--cs:var(--t-risk-surface);--ci:var(--t-risk-ink);--ts-ink:var(--t-risk)}
+[data-tipo="glossary"]{--cs:var(--t-glossary-surface);--ci:var(--t-glossary-ink);--ts-ink:var(--t-glossary)}
+[data-tipo="screen"]{--cs:var(--t-screen-surface);--ci:var(--t-screen-ink)}
+[data-tipo="attachment"]{--cs:var(--t-attachment-surface);--ci:var(--t-attachment-ink)}
+.scura [data-tipo="decision"]{--cs:var(--t-decision-dark-surface);--ci:var(--t-decision-dark-ink)}
+
+/* Tessera: geometria dell'app, stato a giornate (laid, open, faded, rejected) */
+.ts{color:var(--ts-ink,#8a877e);overflow:visible;--f1:.12;--f2:.12;--f3:.12;--f4:.12;--h:0;--s4:currentColor}
+.ts-p{fill:currentColor;stroke:currentColor;stroke-linejoin:miter;stroke-miterlimit:10}
+.ts-p1{fill-opacity:var(--f1)}.ts-p2{fill-opacity:var(--f2)}.ts-p3{fill-opacity:var(--f3)}
+.ts-p4{fill:var(--c4,currentColor);fill-opacity:var(--f4);stroke:var(--s4)}
+.ts-h{fill:none;stroke:var(--sinopia);opacity:var(--h)}
+.ts[data-look="laid4"]{--f1:1;--f2:1;--f3:1;--f4:1}
+.ts[data-look="laid1-open"]{--f1:1;--f4:0;--h:1;--s4:var(--sinopia)}
+.ts[data-look="laid2-open"]{--f1:1;--f2:1;--f4:0;--h:1;--s4:var(--sinopia)}
+.ts[data-look="faded"]{--f1:.38;--f2:.38;--f3:.38;--f4:.38}
+.ts[data-look="rejected"]{--f1:1;--f2:1;--f3:1;--f4:.2;--c4:var(--sinopia);--s4:var(--sinopia)}
+@media (prefers-reduced-motion:no-preference){
+  .ts.stende{transition:--f1 .55s var(--ease),--f2 .55s var(--ease) .18s,--f3 .55s var(--ease) .36s,--f4 .55s var(--ease) .54s,--h .4s var(--ease) .54s}
+}
+
+/* IL PROBLEMA */
+.problema{background:var(--carta)}
+.dispersi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1.5px solid var(--inchiostro)}
+.disperso{padding:1.4rem clamp(16px,2.4vw,32px) 0 0}
+.disperso + .disperso{padding-left:clamp(16px,2.4vw,32px);border-left:1px solid var(--giunto)}
+.disperso h3{font-size:1.25rem}
+.disperso p{margin-top:.7rem;color:var(--testo-2);max-width:36ch}
+.problema-chiusa{margin-top:clamp(40px,5vw,64px);font-size:clamp(1.2rem,1rem + .8vw,1.6rem);line-height:1.4;font-stretch:112%;font-weight:500;max-width:40ch}
+@media (max-width:760px){.dispersi{grid-template-columns:minmax(0,1fr)}.disperso{padding:1.2rem 0}.disperso + .disperso{padding-left:0;border-left:0;border-top:1px solid var(--giunto)}}
+
+/* COME FUNZIONA: quattro giornate */
+.giornate{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;list-style:none;margin:0;padding:0}
+.g1{grid-column:1 / 14}.g2{grid-column:14 / 25}.g3{grid-column:1 / 12}.g4{grid-column:12 / 25}
+.giornata{position:relative;background:var(--intonaco);padding:clamp(26px,3.4vw,48px) clamp(22px,3.2vw,46px) clamp(30px,3.6vw,52px)}
+.giornata h3{font-size:clamp(1.25rem,1.05rem + .7vw,1.6rem);line-height:1.2;display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .8rem}
+.giornata .num{font-family:var(--mono);font-size:.85rem;font-weight:500;color:var(--testo-2);font-stretch:100%}
+.giornata p{margin-top:.85rem;color:var(--testo-2);max-width:46ch}
+.giornata .formati{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:1.1rem;padding:0;list-style:none}
+.giornata .formati li{font-family:var(--mono);font-size:.8rem;padding:.25rem .45rem;border-radius:2px;background:var(--carta);color:var(--inchiostro)}
+.g1{clip-path:polygon(0 0,100% 0,99.2% 100%,0 98.4%)}
+.g2{background:#E5DECF;clip-path:polygon(.4% 0,100% 0,100% 100%,0 96.5%)}
+.g3{background:#EBE6DB;clip-path:polygon(0 1.6%,100% 0,99% 100%,0 100%)}
+.g4{background:transparent;clip-path:polygon(.6% 3.4%,100% 0,100% 100%,0 100%)}
+.g4 .disegno{position:absolute;inset:0;width:100%;height:100%;color:var(--sinopia);pointer-events:none}
+.g4 .disegno .bordo{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.g4 .tratti{position:absolute;right:0;bottom:0;width:62%;height:92px;color:var(--sinopia);pointer-events:none}
+.g4 .tratti path{fill:none;stroke:currentColor;stroke-width:1.25;vector-effect:non-scaling-stroke}
+.g4{padding-bottom:116px}
+.g4 .contenuto{position:relative;max-width:34rem}
+.g4 h3 .da-stendere{font-family:var(--sans);font-size:.85rem;font-weight:600;font-stretch:112%;color:var(--sinopia);border:1px solid currentColor;border-radius:2px;padding:.1rem .45rem}
+@media (max-width:820px){
+  .giornate{grid-template-columns:minmax(0,1fr)}.g1,.g2,.g3,.g4{grid-column:1 / -1}
+  .g1{clip-path:polygon(0 0,100% 0,100% 100%,0 95%)}
+  .g2{clip-path:polygon(0 0,100% 4%,100% 100%,0 96%)}
+  .g3{clip-path:polygon(0 4%,100% 0,100% 95%,0 100%)}
+  .g4{clip-path:none;padding-top:48px}
+}
+.giornate-nota{margin-top:1.4rem;display:flex;gap:.8rem;align-items:center;color:var(--testo-2);font-size:.95rem}
+.giornate-nota svg{width:28px;height:28px;flex:none}
+
+/* I DUE MECCANISMI */
+.pari{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+.pari .giunto-v{color:var(--giunto)}
+.pari .giunto-v svg{width:100%;height:100%}
+.pari .giunto-v path{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.meccanismo h3{font-size:clamp(1.35rem,1.1rem + .9vw,1.85rem);line-height:1.15}
+.meccanismo > p{margin-top:1rem;color:var(--testo-2);max-width:48ch}
+.prova{margin-top:2rem;background:var(--intonaco);padding:clamp(18px,2.2vw,28px)}
+.traccia{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.traccia li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:.8rem;padding:.75rem 0;border-top:1px solid var(--giunto);align-items:start}
+.traccia li:first-child{border-top:0;padding-top:0}
+.traccia .segno{width:26px;height:26px;color:var(--testo-2)}
+.traccia .segno .ts{width:26px;height:26px}
+.traccia .cosa{font-size:.85rem;color:var(--testo-2)}
+.traccia .valore{font-size:.98rem;line-height:1.45}
+.stesso{width:100%;border-collapse:collapse;font-size:.95rem}
+.stesso th,.stesso td{text-align:left;vertical-align:top;padding:.75rem 0;border-top:1px solid var(--giunto)}
+.stesso tr:first-child th,.stesso tr:first-child td{border-top:0;padding-top:0}
+.stesso th{font-weight:600;width:38%;padding-right:1rem;font-size:.9rem}
+.stesso td{color:var(--inchiostro)}
+.stesso td .mono{font-size:.85rem}
+@media (max-width:860px){.pari{grid-template-columns:minmax(0,1fr)}.pari .giunto-v{height:14px}.pari .giunto-v svg{transform:none}}
+
+/* IL REGISTRO */
+.registro-tab{width:100%;border-collapse:collapse}
+.registro-tab caption{text-align:left;color:var(--testo-2);font-size:.95rem;padding-bottom:1rem;caption-side:bottom;padding-top:1.4rem;max-width:70ch}
+.registro-tab thead th{font-size:.85rem;font-weight:600;color:var(--testo-2);text-align:left;padding:0 1rem .7rem 0;border-bottom:1.5px solid var(--inchiostro)}
+.registro-tab tbody th,.registro-tab tbody td{padding:1.15rem 1rem 1.15rem 0;border-bottom:1px solid var(--giunto);vertical-align:top;text-align:left}
+.registro-tab tbody th{font-weight:400}
+.tipo{display:flex;align-items:center;gap:1rem}
+.tipo .ts{width:56px;height:56px;flex:none}
+.tipo-nome{font-stretch:125%;font-weight:600;font-size:1.12rem;line-height:1.2}
+.registro-tab .def{color:var(--testo-2);max-width:34ch;font-size:.98rem}
+.stati{display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;list-style:none;margin:0;padding:0}
+.stati li{display:flex;align-items:center;gap:.45rem;font-size:.9rem;white-space:nowrap}
+.stati .ts{width:28px;height:28px}
+.nota-tab{margin-top:1.2rem;color:var(--testo-2);font-size:.95rem}
+.extra{margin-top:1.4rem;font-size:.98rem;line-height:1.9}
+@media (max-width:860px){
+  .registro-tab,.registro-tab tbody{display:block}
+  .registro-tab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .registro-tab tbody tr{display:grid;grid-template-columns:auto 1fr;gap:.6rem 1rem;padding:1.2rem 0;border-bottom:1px solid var(--giunto)}
+  .registro-tab tbody th,.registro-tab tbody td{display:block;padding:0;border:0}
+  .registro-tab tbody th{grid-column:1 / -1}
+  .registro-tab tbody td.codice{grid-column:1}
+  .registro-tab tbody td.def{grid-column:2}
+  .registro-tab tbody td.stati-cella{grid-column:1 / -1}
+}
+
+/* PER GLI AGENTI (scura) */
+.scura{background:var(--inchiostro);color:var(--calce)}
+.scura .intro-sezione p,.scura .grigio{color:var(--calce-2)}
+.agenti .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:start}
+.agenti h2{max-width:16ch}
+@media (min-width:981px){.agenti .wrap > div:first-child{position:sticky;top:104px}}
+.agenti .lead{margin-top:1.3rem;color:var(--calce-2);max-width:44ch}
+.agenti .lead strong{color:var(--calce);font-weight:600}
+.solo-mcp{margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--giunto-scuro)}
+.solo-mcp h3{font-size:1.1rem}
+.solo-mcp p{margin-top:.5rem;color:var(--calce-2);max-width:44ch}
+.strumenti{margin:2.2rem 0 0;display:grid;gap:0}
+.strumenti div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:.25rem 1rem;padding:.7rem 0;border-top:1px solid var(--giunto-scuro)}
+.strumenti dt{font-family:var(--mono);font-size:.86rem;color:var(--calce);word-break:break-word}
+.strumenti dt .tipo-str{display:block;font-family:var(--sans);font-size:.78rem;color:var(--calce-2);margin-top:.1rem}
+.strumenti dd{margin:0;color:var(--calce-2);font-size:.95rem}
+@media (max-width:980px){.agenti .wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.strumenti div{grid-template-columns:minmax(0,1fr)}}
+.terminale{background:#1C1B19;border-radius:2px;overflow:hidden}
+.terminale-testa{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 1rem;border-bottom:1px solid var(--giunto-scuro);font-size:.85rem;color:var(--calce-2)}
+.terminale pre{margin:0;padding:1.1rem 1rem 1.3rem;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.65;color:var(--calce);tab-size:2}
+.terminale pre:focus-visible{outline-offset:-3px}
+.scorri{display:none;padding:.6rem 1rem .8rem;font-size:.85rem;color:var(--calce-2);border-top:1px solid var(--giunto-scuro)}
+@media (max-width:760px){.scorri{display:block}}
+.terminale .c{color:var(--calce-2)}
+.terminale .k{color:var(--calce-2)}
+.terminale .v{color:var(--calce)}
+.terminale .v.accento{color:var(--sinopia-scuro)}
+.terminale .chip{font-size:.84rem}
+.terminale + .terminale{margin-top:1rem}
+
+/* CHE COSA NE RICAVA */
+.viste{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:clamp(40px,5vw,64px)}
+.vista{background:var(--intonaco);padding:clamp(20px,2.6vw,34px)}
+.vista:first-child{clip-path:polygon(0 0,100% 2.5%,99% 100%,0 100%)}
+.vista:last-child{clip-path:polygon(1% 2.5%,100% 0,100% 100%,0 100%)}
+.vista h3{font-size:1rem;font-stretch:112%;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.vista h3 span{font-weight:400;font-stretch:100%;color:var(--testo-2);font-size:.85rem}
+.vista .regola{margin-top:1rem;font-size:1.05rem;line-height:1.55;max-width:44ch}
+.vista .regola .chip{margin-left:.15rem;vertical-align:.08em}
+.vista .sotto-regola{margin-top:.8rem;font-size:.9rem;color:var(--testo-2)}
+@media (max-width:760px){.viste{grid-template-columns:minmax(0,1fr)}}
+.ricava{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,64px);list-style:none;margin:0;padding:0}
+.ricava li{padding:1.3rem 0 1.4rem;border-top:1px solid var(--giunto);display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:.4rem 1.2rem}
+.ricava h3{font-size:1.05rem}
+.ricava p{color:var(--testo-2);font-size:.98rem}
+@media (max-width:860px){.ricava{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.ricava li{grid-template-columns:minmax(0,1fr)}}
+
+/* A CASA TUA */
+.casa .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:start}
+.casa .lead{margin-top:1.3rem;color:var(--testo-2);max-width:42ch}
+.casa .comandi{margin-top:2rem;background:var(--inchiostro);color:var(--calce);border-radius:2px}
+.casa .comandi pre{margin:0;padding:1.1rem 1.1rem 1.2rem;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.7}
+.casa .comandi .c{color:var(--calce-2)}
+.casa .comandi pre:focus-visible{outline-color:var(--inchiostro);outline-offset:3px}
+.fatti{margin:0;display:grid}
+.fatti div{display:grid;grid-template-columns:minmax(0,12rem) minmax(0,1fr);gap:.3rem 1.4rem;padding:1.1rem 0;border-top:1px solid var(--giunto)}
+.fatti div:first-child{border-top:1.5px solid var(--inchiostro)}
+.fatti dt{font-weight:600;font-stretch:112%}
+.fatti dd{margin:0;color:var(--testo-2)}
+.prova-licenza{margin-top:1.8rem;display:flex;gap:1rem;align-items:center;padding:1.1rem 1.2rem;background:var(--intonaco);clip-path:polygon(0 0,100% 6%,100% 100%,0 100%)}
+.prova-licenza p{font-size:1rem}
+.prova-licenza strong{font-weight:600}
+@media (max-width:980px){.casa .wrap{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.fatti div{grid-template-columns:minmax(0,1fr)}}
+
+/* CHIUSURA */
+.chiusura{padding-block:clamp(72px,10vw,140px)}
+.chiusura .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:end}
+.chiusura h2{position:relative;font-size:clamp(2rem,1.1rem + 3vw,3.6rem);line-height:1.05}
+.aperta{position:relative;padding:clamp(28px,4vw,56px) clamp(22px,3.5vw,52px) clamp(120px,12vw,150px)}
+.aperta .disegno{position:absolute;inset:0;width:100%;height:100%;color:var(--sinopia);pointer-events:none}
+.aperta .bordo,.aperta .schizzo{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.aperta .schizzo{stroke-dasharray:6 5;opacity:.7}
+.aperta .tratti{position:absolute;right:0;bottom:0;width:55%;height:96px;color:var(--sinopia);pointer-events:none}
+.aperta .tratti path{fill:none;stroke:currentColor;stroke-width:1.25;vector-effect:non-scaling-stroke}
+.aperta .da-stendere{position:absolute;left:clamp(22px,3.5vw,52px);bottom:clamp(20px,2.4vw,32px);font-size:.85rem;font-weight:600;font-stretch:112%;color:var(--sinopia);border:1px solid currentColor;border-radius:2px;padding:.1rem .45rem}
+.chiusura .wrap{align-items:center}
+.chiusura p{color:var(--testo-2);max-width:42ch}
+.chiusura .azione{display:grid;gap:1rem;justify-items:start}
+.chiusura .indirizzo{font-size:.95rem;color:var(--testo-2)}
+.chiusura .indirizzo a{color:var(--inchiostro);font-family:var(--mono);font-size:.9rem}
+@media (max-width:860px){.chiusura .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* PIÈ DI PAGINA */
+.piede{background:var(--inchiostro);color:var(--calce);padding-block:clamp(48px,6vw,80px) 40px}
+.piede .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2rem 3rem;align-items:start}
+.piede .marchio{width:200px}
+.piede .marchio svg{width:100%;height:auto}
+.piede nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.2rem 1.4rem}
+.piede nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--calce);text-decoration:none;font-size:.95rem}
+.piede nav a:hover{text-decoration:underline}
+.piede .legale{grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;padding-top:1.4rem;border-top:1px solid var(--giunto-scuro);font-size:.85rem;color:var(--calce-2)}
+.piede .legale a{color:var(--calce-2)}
+@media (max-width:700px){.piede .wrap{grid-template-columns:minmax(0,1fr)}}
+
+@media (forced-colors:active){
+  .giornata,.proposta,.vista,.prova,.prova-licenza{border:1px solid CanvasText}
+  .btn,.mini{border:1px solid ButtonText}
+}
+@media print{.testata{position:static}.op-azioni,.proposta-piede button{display:none}}
 </style>
 </head>
 <body>
-<main>
-<div class="logo" role="img" aria-label="Sinopia"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-901 -734 5048 919"><g transform="translate(-901.3 -733.6) scale(15.2830)"><path fill="#121212" fill-rule="evenodd" d="M28.14 0L0 0L0 21.15L24.78 18.72ZM18.17 47.81L24.41 20.46L0.08 22.85L0 22L0 48L19 48ZM29.84 0.15L26.54 18.54L26.59 18.54L26.5 18.94L48 26.1L48 0L29 0Z"/><path fill="#a83a22" fill-rule="evenodd" d="M46.98 27.55L27.18 33.99L27.48 33.55L27.84 33.05L28.21 32.56L28.6 32.08L28.99 31.61L29.4 31.14L29.82 30.69L29.85 30.67L43.25 26.31L42.29 25.99L30.79 29.73L31.14 29.4L31.61 28.99L32.08 28.6L32.56 28.21L33.05 27.84L33.55 27.48L34.06 27.13L34.57 26.79L35.1 26.47L35.63 26.16L36.17 25.86L36.71 25.58L37.27 25.31L37.83 25.05L38.39 24.81L38.55 24.75L36.04 23.91L35.92 23.97L35.9 23.98L35.33 24.27L35.31 24.28L34.75 24.59L34.73 24.6L34.18 24.92L34.16 24.93L33.62 25.27L33.6 25.28L33.18 25.55L24.34 28.43L24.18 29.11L31.56 26.71L31.46 26.79L31.44 26.8L30.94 27.2L30.93 27.21L30.44 27.62L30.42 27.64L29.94 28.06L29.93 28.08L29.46 28.51L29.44 28.53L28.99 28.97L28.97 28.99L28.53 29.44L28.51 29.46L28.08 29.93L28.06 29.94L27.64 30.42L27.62 30.44L27.25 30.88L23.5 32.1L23.34 32.78L26.58 31.73L26.4 31.97L26.39 31.98L26.01 32.5L26 32.52L25.64 33.05L25.63 33.06L25.28 33.6L25.27 33.62L24.93 34.16L24.92 34.18L24.6 34.73L24.59 34.75L24.54 34.85L22.74 35.43L22.43 36.79L23.75 36.36L23.69 36.49L23.68 36.51L23.41 37.09L23.4 37.11L23.15 37.7L23.14 37.72L22.91 38.31L22.9 38.33L22.68 38.93L22.67 38.95L22.58 39.2L21.82 39.44L21.67 40.12L22.35 39.9L22.26 40.18L22.26 40.2L22.08 40.81L22.07 40.84L21.91 41.45L21.9 41.47L21.76 42.1L21.75 42.12L21.62 42.74L21.61 42.76L21.59 42.92L20.99 43.12L20.83 43.8L21.47 43.59L21.39 44.04L21.39 44.06L21.3 44.7L21.3 44.72L21.23 45.35L21.23 45.37L21.17 46.01L21.17 46.03L21.17 46.14L20.23 46.45L19.87 48L48 48L48 27L47.73 27.81ZM25.05 37.83L25.31 37.27L25.58 36.71L25.86 36.17L26.16 35.63L26.2 35.57L47.3 28.71L47.3 31.17L24.78 38.48L24.81 38.39ZM23.81 41.31L23.98 40.71L24.17 40.13L24.37 39.54L24.49 39.21L47.3 31.8L47.3 34.57L23.56 42.28L23.65 41.9ZM23.17 44.32L23.27 43.71L23.38 43.1L23.41 42.96L47.3 35.2L47.3 37.65L23.02 45.54L23.09 44.93ZM22.93 46.83L47.3 38.91L47.3 41.37L29.03 47.3L22.91 47.3ZM47.3 42L47.3 44.77L39.5 47.3L30.98 47.3ZM47.3 47.3L41.44 47.3L47.3 45.4ZM18.28 48L19 48L18.32 47.84ZM33.4 23.03L31.48 22.39L25.25 24.41L24.94 25.78ZM26.01 21.08L25.86 21.76L27.75 21.15L26.79 20.83Z"/></g><path fill="#121212" d="M327.1083984375 12.0Q269.1083984375 12.0 216.83807373046875 2.5Q164.5677490234375 -7.0 124.89471435546875 -26.0Q85.2216796875 -45.0 62.4027099609375 -75.305419921875Q39.583740234375 -105.61083984375 39.583740234375 -147.3189697265625Q39.583740234375 -152.3189697265625 40.083740234375 -156.5135498046875Q40.583740234375 -160.7081298828125 41.583740234375 -164.7081298828125H173.9249267578125Q173.9249267578125 -163.5135498046875 173.4249267578125 -160.36761474609375Q172.9249267578125 -157.2216796875 172.9249267578125 -155.1243896484375Q172.9249267578125 -127.9840087890625 195.2032470703125 -112.05975341796875Q217.4815673828125 -96.135498046875 253.00311279296875 -89.44091796875Q288.524658203125 -82.746337890625 328.2056884765625 -82.746337890625Q368.470458984375 -82.746337890625 404.6514892578125 -87.7327880859375Q440.83251953125 -92.71923828125 463.2216796875 -106.192138671875Q485.61083984375 -119.6650390625 485.61083984375 -145.9298095703125Q485.61083984375 -173.6810302734375 461.75677490234375 -186.20257568359375Q437.9027099609375 -198.72412109375 392.74322509765625 -205.56463623046875Q347.583740234375 -212.4051513671875 283.16748046875 -221.4051513671875Q234.583740234375 -228.50244140625 193.93780517578125 -239.50244140625Q153.2918701171875 -250.50244140625 122.93780517578125 -267.9051513671875Q92.583740234375 -285.307861328125 76.2783203125 -312.56463623046875Q59.972900390625 -339.8214111328125 59.972900390625 -379.4322509765625Q59.972900390625 -421.0701904296875 78.74322509765625 -450.9864501953125Q97.5135498046875 -480.9027099609375 133.0406494140625 -500.305419921875Q168.5677490234375 -519.7081298828125 219.83807373046875 -529.305419921875Q271.1083984375 -538.9027099609375 336.2056884765625 -538.9027099609375Q394.302978515625 -538.9027099609375 442.1219482421875 -529.2081298828125Q489.94091796875 -519.5135498046875 525.0166625976562 -500.416259765625Q560.0924072265625 -481.3189697265625 579.8140869140625 -453.46490478515625Q599.5357666015625 -425.61083984375 599.5357666015625 -390.2918701171875Q599.5357666015625 -386.2918701171875 599.5357666015625 -382.88916015625Q599.5357666015625 -379.4864501953125 598.5357666015625 -375.194580078125H466.194580078125V-379.2918701171875Q466.194580078125 -403.6268310546875 447.61083984375 -417.64837646484375Q429.027099609375 -431.669921875 399.60284423828125 -437.91314697265625Q370.1785888671875 -444.1563720703125 335.4002685546875 -444.1563720703125Q321.357177734375 -444.1563720703125 297.03021240234375 -442.91314697265625Q272.7032470703125 -441.669921875 248.05731201171875 -436.6834716796875Q223.411376953125 -431.697021484375 206.60595703125 -421.46734619140625Q189.800537109375 -411.2376708984375 189.800537109375 -392.2647705078125Q189.800537109375 -369.0 214.800537109375 -357.17303466796875Q239.800537109375 -345.3460693359375 280.300537109375 -339.40826416015625Q320.800537109375 -333.470458984375 367.7032470703125 -326.470458984375Q418.216796875 -319.470458984375 463.37628173828125 -310.51910400390625Q508.5357666015625 -301.5677490234375 542.4384765625 -284.71368408203125Q576.3411865234375 -267.859619140625 595.8411865234375 -238.50555419921875Q615.3411865234375 -209.1514892578125 615.3411865234375 -161.3460693359375Q615.3411865234375 -113.1243896484375 596.1817016601562 -79.96490478515625Q577.022216796875 -46.805419921875 540.1546020507812 -26.45135498046875Q503.2869873046875 -6.0972900390625 449.66259765625 2.95135498046875Q396.0382080078125 12.0 327.1083984375 12.0ZM736.16748046875 0.0V-526.9027099609375H865.7032470703125V0.0ZM1016.16748046875 0.0V-526.9027099609375H1120.2598876953125L1129.7734375 -436.3189697265625H1138.6761474609375Q1167.7734375 -475.805419921875 1204.9193725585938 -497.95135498046875Q1242.0653076171875 -520.0972900390625 1283.5166625976562 -529.5Q1324.968017578125 -538.9027099609375 1363.6761474609375 -538.9027099609375Q1437.0924072265625 -538.9027099609375 1486.2518920898438 -516.3405151367188Q1535.411376953125 -493.7783203125 1560.3140869140625 -447.31341552734375Q1585.216796875 -400.8485107421875 1585.216796875 -328.140380859375V0.0H1455.6810302734375V-305.4051513671875Q1455.6810302734375 -341.3509521484375 1445.88916015625 -365.58062744140625Q1436.0972900390625 -389.810302734375 1418.0621948242188 -403.9075927734375Q1400.027099609375 -418.0048828125 1374.943359375 -423.85894775390625Q1349.859619140625 -429.7130126953125 1319.3731689453125 -429.7130126953125Q1274.5948486328125 -429.7130126953125 1234.9760131835938 -411.2265625Q1195.357177734375 -392.7401123046875 1170.5302124023438 -359.7672119140625Q1145.7032470703125 -326.7943115234375 1145.7032470703125 -282.2376708984375V0.0ZM2028.9840087890625 12.0Q1928.7623291015625 12.0 1857.33251953125 -19.04864501953125Q1785.9027099609375 -50.0972900390625 1748.1810302734375 -111.5972900390625Q1710.4593505859375 -173.0972900390625 1710.4593505859375 -263.9027099609375Q1710.4593505859375 -355.7081298828125 1748.1810302734375 -416.7081298828125Q1785.9027099609375 -477.7081298828125 1857.33251953125 -508.305419921875Q1928.7623291015625 -538.9027099609375 2028.9840087890625 -538.9027099609375Q2129.2056884765625 -538.9027099609375 2200.635498046875 -508.305419921875Q2272.0653076171875 -477.7081298828125 2309.7869873046875 -416.7081298828125Q2347.5086669921875 -355.7081298828125 2347.5086669921875 -263.9027099609375Q2347.5086669921875 -173.0972900390625 2309.7869873046875 -111.5972900390625Q2272.0653076171875 -50.0972900390625 2200.635498046875 -19.04864501953125Q2129.2056884765625 12.0 2028.9840087890625 12.0ZM2028.9840087890625 -89.0653076171875Q2085.7623291015625 -89.0653076171875 2127.1865844726562 -107.80853271484375Q2168.61083984375 -126.5517578125 2190.8405151367188 -163.26788330078125Q2213.0701904296875 -199.9840087890625 2213.0701904296875 -253.9027099609375V-273.9027099609375Q2213.0701904296875 -328.8214111328125 2190.8405151367188 -365.03753662109375Q2168.61083984375 -401.253662109375 2127.1865844726562 -419.5455322265625Q2085.7623291015625 -437.83740234375 2028.9840087890625 -437.83740234375Q1972.302978515625 -437.83740234375 1930.830078125 -419.5455322265625Q1889.357177734375 -401.253662109375 1867.1275024414062 -365.03753662109375Q1844.8978271484375 -328.8214111328125 1844.8978271484375 -273.9027099609375V-253.9027099609375Q1844.8978271484375 -199.9840087890625 1867.1275024414062 -163.26788330078125Q1889.357177734375 -126.5517578125 1930.830078125 -107.80853271484375Q1972.302978515625 -89.0653076171875 2028.9840087890625 -89.0653076171875ZM2477.16748046875 185.637939453125V-526.9027099609375H2581.2598876953125L2592.7734375 -443.61083984375H2600.578857421875Q2637.189697265625 -495.416259765625 2690.0437622070312 -517.1594848632812Q2742.8978271484375 -538.9027099609375 2807.4815673828125 -538.9027099609375Q2889.8707275390625 -538.9027099609375 2950.0302124023438 -508.75677490234375Q3010.189697265625 -478.61083984375 3043.2518920898438 -417.61083984375Q3076.3140869140625 -356.61083984375 3076.3140869140625 -263.9027099609375Q3076.3140869140625 -171.2918701171875 3043.800537109375 -109.7918701171875Q3011.2869873046875 -48.2918701171875 2953.078857421875 -18.14593505859375Q2894.8707275390625 12.0 2816.38427734375 12.0Q2773.8978271484375 12.0 2735.800537109375 2.85406494140625Q2697.7032470703125 -6.2918701171875 2666.7032470703125 -24.083740234375Q2635.7032470703125 -41.8756103515625 2613.60595703125 -68.2647705078125H2606.7032470703125V185.637939453125ZM2778.081298828125 -97.189697265625Q2829.6650390625 -97.189697265625 2866.5406494140625 -115.4815673828125Q2903.416259765625 -133.7734375 2923.5486450195312 -169.135498046875Q2943.6810302734375 -204.49755859375 2943.6810302734375 -255.7081298828125V-271.194580078125Q2943.6810302734375 -323.4051513671875 2923.4513549804688 -358.71856689453125Q2903.2216796875 -394.031982421875 2865.3947143554688 -411.87249755859375Q2827.5677490234375 -429.7130126953125 2775.88671875 -429.7130126953125Q2724.1083984375 -429.7130126953125 2685.6841430664062 -411.421142578125Q2647.2598876953125 -393.1292724609375 2626.5302124023438 -357.364501953125Q2605.800537109375 -321.5997314453125 2605.800537109375 -268.4864501953125V-259.3189697265625Q2605.800537109375 -219.9840087890625 2617.7383422851562 -189.26788330078125Q2629.6761474609375 -158.5517578125 2652.357177734375 -138.468017578125Q2675.0382080078125 -118.38427734375 2706.7678833007812 -107.7869873046875Q2738.49755859375 -97.189697265625 2778.081298828125 -97.189697265625ZM3206.16748046875 0.0V-526.9027099609375H3335.7032470703125V0.0ZM3684.0972900390625 12.0Q3637.583740234375 12.0 3597.3756103515625 4.45135498046875Q3557.16748046875 -3.0972900390625 3526.862060546875 -20.54864501953125Q3496.556640625 -38.0 3479.6539306640625 -67.7081298828125Q3462.751220703125 -97.416259765625 3462.751220703125 -141.83251953125Q3462.751220703125 -205.9298095703125 3497.94580078125 -241.88116455078125Q3533.140380859375 -277.83251953125 3597.2863159179688 -293.78387451171875Q3661.4322509765625 -309.7352294921875 3746.9322509765625 -313.637939453125Q3832.4322509765625 -317.5406494140625 3932.0430908203125 -317.5406494140625V-341.4864501953125Q3932.0430908203125 -377.8214111328125 3915.44580078125 -398.94024658203125Q3898.8485107421875 -420.05908203125 3863.3756103515625 -428.9482421875Q3827.9027099609375 -437.83740234375 3769.5677490234375 -437.83740234375Q3722.2327880859375 -437.83740234375 3687.4544677734375 -431.1563720703125Q3652.6761474609375 -424.475341796875 3633.6761474609375 -411.50244140625Q3614.6761474609375 -398.529541015625 3614.6761474609375 -379.6539306640625V-366.38916015625H3485.4322509765625Q3484.4322509765625 -370.4864501953125 3483.9322509765625 -374.583740234375Q3483.4322509765625 -378.6810302734375 3483.4322509765625 -383.8756103515625Q3483.4322509765625 -430.972900390625 3516.8485107421875 -465.72967529296875Q3550.2647705078125 -500.4864501953125 3616.2432250976562 -519.694580078125Q3682.2216796875 -538.9027099609375 3780.7623291015625 -538.9027099609375Q3872.5948486328125 -538.9027099609375 3935.1219482421875 -521.9027099609375Q3997.6490478515625 -504.9027099609375 4029.6139526367188 -465.85406494140625Q4061.578857421875 -426.805419921875 4061.578857421875 -360.416259765625V-128.16259765625Q4061.578857421875 -108.7734375 4069.0302124023438 -98.91937255859375Q4076.4815673828125 -89.0653076171875 4095.6761474609375 -89.0653076171875H4146.38427734375V-4.61083984375Q4135.411376953125 -0.3189697265625 4109.7869873046875 5.74322509765625Q4084.16259765625 11.805419921875 4054.2056884765625 11.805419921875Q4011.27587890625 11.805419921875 3987.748779296875 0.56219482421875Q3964.2216796875 -10.6810302734375 3954.3540649414062 -30.0701904296875Q3944.4864501953125 -49.4593505859375 3940.8756103515625 -73.0430908203125H3932.972900390625Q3905.0701904296875 -46.16748046875 3865.7296752929688 -26.7783203125Q3826.38916015625 -7.38916015625 3780.0972900390625 2.305419921875Q3733.805419921875 12.0 3684.0972900390625 12.0ZM3714.88671875 -89.0653076171875Q3748.5406494140625 -89.0653076171875 3786.11083984375 -96.6490478515625Q3823.6810302734375 -104.2327880859375 3857.16748046875 -118.6083984375Q3890.6539306640625 -132.9840087890625 3911.3485107421875 -154.4569091796875Q3932.0430908203125 -175.9298095703125 3932.0430908203125 -203.805419921875V-233.8214111328125Q3817.61083984375 -233.8214111328125 3742.1650390625 -226.27276611328125Q3666.71923828125 -218.72412109375 3629.6490478515625 -199.8485107421875Q3592.578857421875 -180.972900390625 3592.578857421875 -145.5406494140625Q3592.578857421875 -122.081298828125 3610.5653076171875 -110.05975341796875Q3628.5517578125 -98.0382080078125 3656.830078125 -93.5517578125Q3685.1083984375 -89.0653076171875 3714.88671875 -89.0653076171875Z"/><path fill="#a83a22" d="M731.0 -733.6L870.9 -693.0L870.9 -606.6L766.0 -606.6ZM3201.0 -733.6L3340.9 -693.0L3340.9 -606.6L3236.0 -606.6Z"/></svg></div>
-<h1>Ogni progetto ha già il suo disegno.</h1>
-<p>Sinopia trasforma call, mail e chat di progetto in un registro di requisiti, decisioni e punti aperti, sempre aggiornato e condiviso con il cliente.</p>
-<a class="cta" href="presentazione/">Guarda la presentazione →</a>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ts-requirement-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M7 18.5L23.9 22.2L23.9 7L7 7Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M41 7L28.9 7L28.9 23.3L29.5 23.4L29.4 23.8L41 28.2Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M19.3 41L23.3 27.2L7 23.6L7 41Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M41 33.5L28 28.6L24.5 41L41 41Z"/><path class="ts-h" style="stroke-width:2.4" d="M27.5 30.3L30.2 29.4M25.7 36.9L38.8 32.7M31.5 41L41 37.9"/></symbol>
+    <symbol id="ts-requirement-small" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:3" d="M7.5 17.9L23.3 21.4L23.2 7.5L7.5 7.5Z"/><path class="ts-p ts-p2" style="stroke-width:3" d="M40.5 7.5L29.5 7.5L29.6 22.8L30.4 22.9L30.2 23.4L40.5 27.3Z"/><path class="ts-p ts-p3" style="stroke-width:3" d="M18.7 40.5L22.4 27.6L7.5 24.4L7.5 40.5Z"/><path class="ts-p ts-p4" style="stroke-width:3" d="M40.5 34L28.5 29.4L25.3 40.5L40.5 40.5Z"/><path class="ts-h" style="stroke-width:3.2" d="M28.1 30.7L30.2 30M26 38L39.5 33.6M38.6 40.5L40.5 39.9"/></symbol>
+    <symbol id="ts-decision-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M5.3 5.5L5.3 13.8L25.1 18.2L27.6 5.5Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M41.8 27.7L42.3 26L42.6 24.3L42.7 22.5L42.7 5.5L32.7 5.5L29.9 19.2L30.4 19.3L30.1 20.2Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M5.4 24.3L5.7 26L6.2 27.6L6.8 29.2L7.7 30.7L8.7 32.2L10 33.7L11.4 35.1L13.1 36.4L14.9 37.7L17.1 39L23.6 23L5.3 18.9L5.3 22.5Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M24 42.4L26.3 41.4L28.8 40.2L31 39L33.1 37.7L34.9 36.4L36.6 35.1L38 33.7L39.3 32.1L28.2 24.9L21.5 41.3Z"/><path class="ts-h" style="stroke-width:2.4" d="M25.8 30.9L33.5 28.4M22.9 37.8L38.9 32.6"/></symbol>
+    <symbol id="ts-decision-small" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:3" d="M5.8 6L5.8 13.3L24.6 17.4L26.8 6Z"/><path class="ts-p ts-p2" style="stroke-width:3" d="M41.8 25.9L42.1 24.2L42.2 22.5L42.2 6L33.3 6L30.7 18.7L31.3 18.9L30.9 19.9L41.5 26.8Z"/><path class="ts-p ts-p3" style="stroke-width:3" d="M5.9 24.2L6.2 25.9L6.7 27.4L7.3 29L8.1 30.5L9.1 31.9L10.4 33.3L11.8 34.7L13.4 36L15.2 37.3L16.7 38.2L22.7 23.4L5.8 19.7Z"/><path class="ts-p ts-p4" style="stroke-width:3" d="M24 41.8L28.5 39.8L30.8 38.6L32.8 37.3L34.6 36L36.2 34.7L37.6 33.3L38.5 32.3L28.5 25.9L22.3 41.1Z"/><path class="ts-h" style="stroke-width:3.2" d="M26.3 31.3L33.4 29M23.2 38.9L36.2 34.7"/></symbol>
+    <symbol id="ts-open_point-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M26.4 4.9L24 4.7L21.5 4.9L19 5.4L16.6 6.2L15.5 6.7L13.3 8L12.3 8.7L10.4 10.4L8.7 12.3L8 13.3L6.7 15.5L6.2 16.6L5.4 19.1L23.4 19.9Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M43.1 21.5L42.6 19L41.8 16.6L40.7 14.4L39.3 12.3L37.6 10.4L35.7 8.7L33.6 7.3L31.2 6.1L28.3 21.3L42.2 30.4L42.6 29L43.1 26.5L43.3 24Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M4.8 25.3L5.1 27.8L5.4 29L6.2 31.4L7.3 33.6L8.7 35.7L10.4 37.6L11.3 38.5L13.3 40L15.5 41.3L16.6 41.8L18.6 42.5L22.4 24.8L4.7 24.1Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M23.5 43.3L26.5 43.1L27.8 42.9L30.2 42.2L32.5 41.3L34.7 40L36.7 38.5L38.5 36.7L39.9 34.9L27.2 26.5Z"/><path class="ts-h" style="stroke-width:2.4" d="M26.3 30.7L31.2 29.1M24.8 37.2L37.2 33.1M24.7 43.2L34.8 40"/></symbol>
+    <symbol id="ts-open_point-small" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:3" d="M25.6 5.3L24 5.2L21.5 5.4L19.1 5.9L16.8 6.7L15.7 7.2L13.6 8.4L11.6 9.9L10.7 10.7L9.1 12.6L7.7 14.6L7.2 15.7L6.7 16.8L6.1 18.5L22.9 19.2Z"/><path class="ts-p ts-p2" style="stroke-width:3" d="M42.6 21.5L42.1 19.1L41.3 16.8L40.3 14.6L38.9 12.6L37.3 10.7L35.4 9.1L33.4 7.7L31.7 6.9L29 21L42 29.4L42.4 27.7L42.7 25.2L42.8 24Z"/><path class="ts-p ts-p3" style="stroke-width:3" d="M5.3 24.8L5.6 27.7L5.9 28.9L6.7 31.2L7.7 33.4L9.1 35.4L10.7 37.3L11.6 38.1L13.6 39.6L15.7 40.8L18.1 41.8L21.6 25.4Z"/><path class="ts-p ts-p4" style="stroke-width:3" d="M24.3 42.8L26.5 42.6L28.9 42.1L31.2 41.3L33.4 40.3L34.4 39.6L36.4 38.1L38.1 36.4L39.1 35.1L27.6 27.6Z"/><path class="ts-h" style="stroke-width:3.2" d="M26.8 31.1L31 29.8M25.3 38.2L37.7 34.2"/></symbol>
+    <symbol id="ts-question-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M24.3 3.8L21.5 3.9L20.3 4.1L17.9 4.8L16.8 5.2L14.6 6.3L12.5 7.7L11.6 8.5L10.7 9.3L9 11.2L8.3 12.2L7.1 14.3L6.6 15.4L5.8 17.8L5.3 20.3L22.7 19.1Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M42.5 19L41.9 16.6L40.9 14.3L39.7 12.2L38.2 10.2L36.4 8.5L34.5 7L32.3 5.7L31.2 5.2L29.2 4.5L27.9 18.7L27.8 20.1L42.2 27.6L42.5 26.3L42.8 23.9L42.8 21.4Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M5.5 26.3L6.1 28.7L7.1 31L8.3 33.1L9.1 34.2L5.8 43.5L15.8 39.6L17.9 40.5L19.5 41L22.1 24.2L5.3 25.3Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M24.5 41.5L26.5 41.4L28.9 40.9L31.2 40.1L33.4 39L35.5 37.6L37.3 36L39 34.1L40.2 32.3L27 25.3Z"/><path class="ts-h" style="stroke-width:2.4" d="M26.2 30.7L33.1 28.5M25.2 37.1L40.1 32.2"/></symbol>
+    <symbol id="ts-question-small" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:3" d="M23.6 4.3L20.4 4.6L18.1 5.2L17 5.7L14.8 6.7L13.8 7.4L11.9 8.8L10.2 10.5L8.7 12.4L8.1 13.5L7.5 14.5L6.6 16.7L6.3 17.9L5.9 19.6L22.2 18.5Z"/><path class="ts-p ts-p2" style="stroke-width:3" d="M42 19.1L41.4 16.7L40.5 14.5L39.3 12.4L37.8 10.5L36.1 8.8L34.2 7.4L32.1 6.2L29.8 5.2L28.6 18L28.5 19.7L41.9 26.8L42.2 25L42.4 22.6L42.2 20.2Z"/><path class="ts-p ts-p3" style="stroke-width:3" d="M5.9 26L6.6 28.6L7.5 30.8L8.7 32.9L9.6 34.1L6.6 42.6L15.8 39.1L17 39.6L18.9 40.3L21.3 24.9Z"/><path class="ts-p ts-p4" style="stroke-width:3" d="M25.2 41L26.4 40.9L28.8 40.4L31 39.6L33.2 38.6L35.2 37.2L37 35.6L38.6 33.8L39.4 32.6L27.5 26.3Z"/><path class="ts-h" style="stroke-width:3.2" d="M26.7 31.2L32.9 29.2M25.7 38.1L38.5 34"/></symbol>
+    <symbol id="ts-task-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M5.2 6.8L5.2 20.2L21 21.7L20.7 6.8Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M25.8 14.3L26 22.2L26.3 22.2L26.2 23.1L42.8 31.9L42.8 14.3Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M18.7 41.2L20.7 26.7L5.2 25.2L5.2 41.2Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M42.8 37.5L25.5 28.3L23.7 41.2L42.8 41.2Z"/><path class="ts-h" style="stroke-width:2.4" d="M25.1 31.1L28.6 30M24.2 37.4L35.6 33.7M30.9 41.2L42.6 37.4"/></symbol>
+    <symbol id="ts-task-small" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:3" d="M5.7 7.3L5.7 19.6L20.3 21L20 7.3Z"/><path class="ts-p ts-p2" style="stroke-width:3" d="M26.5 14.8L26.6 21.6L27.1 21.6L26.9 22.7L42.3 30.9L42.3 14.8Z"/><path class="ts-p ts-p3" style="stroke-width:3" d="M18.1 40.7L19.9 27.3L5.7 25.9L5.7 40.7Z"/><path class="ts-p ts-p4" style="stroke-width:3" d="M42.3 38L26 29.4L24.4 40.7L42.3 40.7Z"/><path class="ts-h" style="stroke-width:3.2" d="M25.7 31.5L28.3 30.6M24.7 38.4L36.1 34.7M38 40.7L42.3 39.3"/></symbol>
+    <symbol id="ts-risk-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M24 2.7L9.9 30.9L21.6 28.8L25.8 6.3Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M29.5 13.8L27 27.9L26.5 30.1L45.9 46.5Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M17.7 46.5L20.5 34.1L7.1 36.5L2.1 46.5Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M38.1 46.5L25.3 35.6L22.8 46.5Z"/><path class="ts-h" style="stroke-width:2.4" d="M24.9 37.1L26.5 36.6M23.5 43.6L31.6 41M33.1 46.5L36.7 45.3"/></symbol>
+    <symbol id="ts-risk-small" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:3" d="M24 3.9L10.9 30.1L21.1 28.3L25.2 6.2Z"/><path class="ts-p ts-p2" style="stroke-width:3" d="M29.8 15.5L27.8 27.1L27.3 29.8L44.2 44.2Z"/><path class="ts-p ts-p3" style="stroke-width:3" d="M17.1 46L19.6 34.9L7.4 37.1L2.9 46Z"/><path class="ts-p ts-p4" style="stroke-width:3" d="M36.5 46L25.7 36.8L23.6 46Z"/><path class="ts-h" style="stroke-width:3.2" d="M25.4 38.2L26.8 37.7M23.8 45.3L32.4 42.5"/></symbol>
+    <symbol id="ts-glossary-mid" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:2" d="M5.3 21L23.4 19.9L23.7 3.5L5.3 13.7Z"/><path class="ts-p ts-p2" style="stroke-width:2" d="M28.6 5.9L28.4 19.6L28.9 19.6L28.7 20.9L42.7 28.3L42.7 13.7Z"/><path class="ts-p ts-p3" style="stroke-width:2" d="M19.9 42.5L22.9 24.9L5.3 26L5.3 34.3Z"/><path class="ts-p ts-p4" style="stroke-width:2" d="M42.7 34.3L42.7 34L27.8 26.1L24.7 44.3Z"/><path class="ts-h" style="stroke-width:2.4" d="M27.1 30.5L32.6 28.7M26 36.8L39.6 32.4M24.9 43.2L29.4 41.7"/></symbol>
+    <symbol id="ts-glossary-small" viewBox="0 0 48 48"><path class="ts-p ts-p1" style="stroke-width:3" d="M5.8 20.3L22.8 19.3L23 4.4L5.8 14Z"/><path class="ts-p ts-p2" style="stroke-width:3" d="M29.3 6.8L29.1 18.9L29.7 18.9L29.4 20.5L42.2 27.3L42.2 14Z"/><path class="ts-p ts-p3" style="stroke-width:3" d="M19.4 41.6L22.1 25.6L5.8 26.6L5.8 34Z"/><path class="ts-p ts-p4" style="stroke-width:3" d="M41.8 34.3L28.3 27.1L25.5 43.3Z"/><path class="ts-h" style="stroke-width:3.2" d="M27.6 30.9L32.4 29.3M26.4 37.9L40.1 33.4"/></symbol>
+    <symbol id="i-freccia" viewBox="0 0 20 20"><path d="M3 10h13M11 4.5 16.5 10 11 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></symbol>
+    <symbol id="i-fatto" viewBox="0 0 20 20"><path d="M4 10.5 8.2 14.5 16 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+    <symbol id="i-no" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></symbol>
+  </defs>
+</svg>
+
+<header class="testata">
+  <div class="wrap">
+    <a class="marchio" href="#contenuto" aria-label="Sinopia, inizio pagina"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-901 -734 5048 919"><style>
+.patch{opacity:0;transform-box:fill-box;transform-origin:center;animation:patch .55s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*260ms)}
+@keyframes patch{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+.hatch,.arc,.edge{stroke-dasharray:1;stroke-dashoffset:1}
+.edge{animation:draw .5s ease-out forwards;animation-delay:.8s}
+.hatch{animation:draw .35s ease-out forwards;animation-delay:calc(1s + var(--i)*45ms)}
+.arc{animation:draw .6s ease-in-out forwards;animation-delay:1.5s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.ltr,.dot{opacity:0}
+.ltr{animation:ltr .5s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(1.9s + var(--i)*45ms)}
+.dot{animation:dot .45s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(2.5s + var(--i)*140ms);transform-box:fill-box;transform-origin:center}
+@keyframes ltr{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes dot{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0s!important}}
+</style><g transform="translate(-901.3 -733.6) scale(15.2830)"><defs><mask id="galm" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect width="48" height="48" fill="#fff"/><path d="M29 0L25.5 19.5L48 27M0 22L25.5 19.5L19 48" fill="none" stroke="#000" stroke-width="1.7"/></mask><clipPath id="galc"><path d="M25.5 19.5L48 27L48 48L19 48Z"/></clipPath></defs><g mask="url(#galm)"><path class="patch" style="--i:0" d="M0 0L29 0L25.5 19.5L0 22Z" fill="#121212"/><path class="patch" style="--i:1" d="M29 0L48 0L48 27L25.5 19.5Z" fill="#121212"/><path class="patch" style="--i:2" d="M0 22L25.5 19.5L19 48L0 48Z" fill="#121212"/><g clip-path="url(#galc)" stroke="#a83a22" fill="none"><path class="hatch" style="--i:0" pathLength="1" d="M-47.06 41.74L67.06 4.66" stroke-width="0.6"/><path class="hatch" style="--i:1" pathLength="1" d="M-47.06 45.14L67.06 8.06" stroke-width="0.6"/><path class="hatch" style="--i:2" pathLength="1" d="M-47.06 48.54L67.06 11.46" stroke-width="1.2"/><path class="hatch" style="--i:3" pathLength="1" d="M-47.06 51.94L67.06 14.86" stroke-width="0.6"/><path class="hatch" style="--i:4" pathLength="1" d="M-47.06 55.34L67.06 18.26" stroke-width="0.6"/><path class="hatch" style="--i:5" pathLength="1" d="M-47.06 58.74L67.06 21.66" stroke-width="1.2"/><path class="hatch" style="--i:6" pathLength="1" d="M-47.06 62.14L67.06 25.06" stroke-width="0.6"/><path class="hatch" style="--i:7" pathLength="1" d="M-47.06 65.54L67.06 28.46" stroke-width="0.6"/><path class="hatch" style="--i:8" pathLength="1" d="M-47.06 68.94L67.06 31.86" stroke-width="1.2"/><path class="hatch" style="--i:9" pathLength="1" d="M-47.06 72.34L67.06 35.26" stroke-width="0.6"/><path class="hatch" style="--i:10" pathLength="1" d="M-47.06 75.74L67.06 38.66" stroke-width="0.6"/><path class="hatch" style="--i:11" pathLength="1" d="M-47.06 79.14L67.06 42.06" stroke-width="1.2"/><path class="hatch" style="--i:12" pathLength="1" d="M-47.06 82.54L67.06 45.46" stroke-width="0.6"/><path class="hatch" style="--i:13" pathLength="1" d="M-47.06 85.94L67.06 48.86" stroke-width="0.6"/><path class="arc" pathLength="1" d="M22 48A26 26 0 0 1 48 22" stroke-width="1.8"/></g><path class="edge" pathLength="1" d="M25.5 19.5L48 27L48 48L19 48Z" fill="none" stroke="#a83a22" stroke-width="1.4"/></g></g><path class="ltr" style="--i:0" d="M327.1083984375 12.0Q269.1083984375 12.0 216.83807373046875 2.5Q164.5677490234375 -7.0 124.89471435546875 -26.0Q85.2216796875 -45.0 62.4027099609375 -75.305419921875Q39.583740234375 -105.61083984375 39.583740234375 -147.3189697265625Q39.583740234375 -152.3189697265625 40.083740234375 -156.5135498046875Q40.583740234375 -160.7081298828125 41.583740234375 -164.7081298828125H173.9249267578125Q173.9249267578125 -163.5135498046875 173.4249267578125 -160.36761474609375Q172.9249267578125 -157.2216796875 172.9249267578125 -155.1243896484375Q172.9249267578125 -127.9840087890625 195.2032470703125 -112.05975341796875Q217.4815673828125 -96.135498046875 253.00311279296875 -89.44091796875Q288.524658203125 -82.746337890625 328.2056884765625 -82.746337890625Q368.470458984375 -82.746337890625 404.6514892578125 -87.7327880859375Q440.83251953125 -92.71923828125 463.2216796875 -106.192138671875Q485.61083984375 -119.6650390625 485.61083984375 -145.9298095703125Q485.61083984375 -173.6810302734375 461.75677490234375 -186.20257568359375Q437.9027099609375 -198.72412109375 392.74322509765625 -205.56463623046875Q347.583740234375 -212.4051513671875 283.16748046875 -221.4051513671875Q234.583740234375 -228.50244140625 193.93780517578125 -239.50244140625Q153.2918701171875 -250.50244140625 122.93780517578125 -267.9051513671875Q92.583740234375 -285.307861328125 76.2783203125 -312.56463623046875Q59.972900390625 -339.8214111328125 59.972900390625 -379.4322509765625Q59.972900390625 -421.0701904296875 78.74322509765625 -450.9864501953125Q97.5135498046875 -480.9027099609375 133.0406494140625 -500.305419921875Q168.5677490234375 -519.7081298828125 219.83807373046875 -529.305419921875Q271.1083984375 -538.9027099609375 336.2056884765625 -538.9027099609375Q394.302978515625 -538.9027099609375 442.1219482421875 -529.2081298828125Q489.94091796875 -519.5135498046875 525.0166625976562 -500.416259765625Q560.0924072265625 -481.3189697265625 579.8140869140625 -453.46490478515625Q599.5357666015625 -425.61083984375 599.5357666015625 -390.2918701171875Q599.5357666015625 -386.2918701171875 599.5357666015625 -382.88916015625Q599.5357666015625 -379.4864501953125 598.5357666015625 -375.194580078125H466.194580078125V-379.2918701171875Q466.194580078125 -403.6268310546875 447.61083984375 -417.64837646484375Q429.027099609375 -431.669921875 399.60284423828125 -437.91314697265625Q370.1785888671875 -444.1563720703125 335.4002685546875 -444.1563720703125Q321.357177734375 -444.1563720703125 297.03021240234375 -442.91314697265625Q272.7032470703125 -441.669921875 248.05731201171875 -436.6834716796875Q223.411376953125 -431.697021484375 206.60595703125 -421.46734619140625Q189.800537109375 -411.2376708984375 189.800537109375 -392.2647705078125Q189.800537109375 -369.0 214.800537109375 -357.17303466796875Q239.800537109375 -345.3460693359375 280.300537109375 -339.40826416015625Q320.800537109375 -333.470458984375 367.7032470703125 -326.470458984375Q418.216796875 -319.470458984375 463.37628173828125 -310.51910400390625Q508.5357666015625 -301.5677490234375 542.4384765625 -284.71368408203125Q576.3411865234375 -267.859619140625 595.8411865234375 -238.50555419921875Q615.3411865234375 -209.1514892578125 615.3411865234375 -161.3460693359375Q615.3411865234375 -113.1243896484375 596.1817016601562 -79.96490478515625Q577.022216796875 -46.805419921875 540.1546020507812 -26.45135498046875Q503.2869873046875 -6.0972900390625 449.66259765625 2.95135498046875Q396.0382080078125 12.0 327.1083984375 12.0Z" fill="#121212"/><path class="ltr" style="--i:1" d="M736.16748046875 0.0V-526.9027099609375H865.7032470703125V0.0Z" fill="#121212"/><path class="ltr" style="--i:2" d="M1016.16748046875 0.0V-526.9027099609375H1120.2598876953125L1129.7734375 -436.3189697265625H1138.6761474609375Q1167.7734375 -475.805419921875 1204.9193725585938 -497.95135498046875Q1242.0653076171875 -520.0972900390625 1283.5166625976562 -529.5Q1324.968017578125 -538.9027099609375 1363.6761474609375 -538.9027099609375Q1437.0924072265625 -538.9027099609375 1486.2518920898438 -516.3405151367188Q1535.411376953125 -493.7783203125 1560.3140869140625 -447.31341552734375Q1585.216796875 -400.8485107421875 1585.216796875 -328.140380859375V0.0H1455.6810302734375V-305.4051513671875Q1455.6810302734375 -341.3509521484375 1445.88916015625 -365.58062744140625Q1436.0972900390625 -389.810302734375 1418.0621948242188 -403.9075927734375Q1400.027099609375 -418.0048828125 1374.943359375 -423.85894775390625Q1349.859619140625 -429.7130126953125 1319.3731689453125 -429.7130126953125Q1274.5948486328125 -429.7130126953125 1234.9760131835938 -411.2265625Q1195.357177734375 -392.7401123046875 1170.5302124023438 -359.7672119140625Q1145.7032470703125 -326.7943115234375 1145.7032470703125 -282.2376708984375V0.0Z" fill="#121212"/><path class="ltr" style="--i:3" d="M2028.9840087890625 12.0Q1928.7623291015625 12.0 1857.33251953125 -19.04864501953125Q1785.9027099609375 -50.0972900390625 1748.1810302734375 -111.5972900390625Q1710.4593505859375 -173.0972900390625 1710.4593505859375 -263.9027099609375Q1710.4593505859375 -355.7081298828125 1748.1810302734375 -416.7081298828125Q1785.9027099609375 -477.7081298828125 1857.33251953125 -508.305419921875Q1928.7623291015625 -538.9027099609375 2028.9840087890625 -538.9027099609375Q2129.2056884765625 -538.9027099609375 2200.635498046875 -508.305419921875Q2272.0653076171875 -477.7081298828125 2309.7869873046875 -416.7081298828125Q2347.5086669921875 -355.7081298828125 2347.5086669921875 -263.9027099609375Q2347.5086669921875 -173.0972900390625 2309.7869873046875 -111.5972900390625Q2272.0653076171875 -50.0972900390625 2200.635498046875 -19.04864501953125Q2129.2056884765625 12.0 2028.9840087890625 12.0ZM2028.9840087890625 -89.0653076171875Q2085.7623291015625 -89.0653076171875 2127.1865844726562 -107.80853271484375Q2168.61083984375 -126.5517578125 2190.8405151367188 -163.26788330078125Q2213.0701904296875 -199.9840087890625 2213.0701904296875 -253.9027099609375V-273.9027099609375Q2213.0701904296875 -328.8214111328125 2190.8405151367188 -365.03753662109375Q2168.61083984375 -401.253662109375 2127.1865844726562 -419.5455322265625Q2085.7623291015625 -437.83740234375 2028.9840087890625 -437.83740234375Q1972.302978515625 -437.83740234375 1930.830078125 -419.5455322265625Q1889.357177734375 -401.253662109375 1867.1275024414062 -365.03753662109375Q1844.8978271484375 -328.8214111328125 1844.8978271484375 -273.9027099609375V-253.9027099609375Q1844.8978271484375 -199.9840087890625 1867.1275024414062 -163.26788330078125Q1889.357177734375 -126.5517578125 1930.830078125 -107.80853271484375Q1972.302978515625 -89.0653076171875 2028.9840087890625 -89.0653076171875Z" fill="#121212"/><path class="ltr" style="--i:4" d="M2477.16748046875 185.637939453125V-526.9027099609375H2581.2598876953125L2592.7734375 -443.61083984375H2600.578857421875Q2637.189697265625 -495.416259765625 2690.0437622070312 -517.1594848632812Q2742.8978271484375 -538.9027099609375 2807.4815673828125 -538.9027099609375Q2889.8707275390625 -538.9027099609375 2950.0302124023438 -508.75677490234375Q3010.189697265625 -478.61083984375 3043.2518920898438 -417.61083984375Q3076.3140869140625 -356.61083984375 3076.3140869140625 -263.9027099609375Q3076.3140869140625 -171.2918701171875 3043.800537109375 -109.7918701171875Q3011.2869873046875 -48.2918701171875 2953.078857421875 -18.14593505859375Q2894.8707275390625 12.0 2816.38427734375 12.0Q2773.8978271484375 12.0 2735.800537109375 2.85406494140625Q2697.7032470703125 -6.2918701171875 2666.7032470703125 -24.083740234375Q2635.7032470703125 -41.8756103515625 2613.60595703125 -68.2647705078125H2606.7032470703125V185.637939453125ZM2778.081298828125 -97.189697265625Q2829.6650390625 -97.189697265625 2866.5406494140625 -115.4815673828125Q2903.416259765625 -133.7734375 2923.5486450195312 -169.135498046875Q2943.6810302734375 -204.49755859375 2943.6810302734375 -255.7081298828125V-271.194580078125Q2943.6810302734375 -323.4051513671875 2923.4513549804688 -358.71856689453125Q2903.2216796875 -394.031982421875 2865.3947143554688 -411.87249755859375Q2827.5677490234375 -429.7130126953125 2775.88671875 -429.7130126953125Q2724.1083984375 -429.7130126953125 2685.6841430664062 -411.421142578125Q2647.2598876953125 -393.1292724609375 2626.5302124023438 -357.364501953125Q2605.800537109375 -321.5997314453125 2605.800537109375 -268.4864501953125V-259.3189697265625Q2605.800537109375 -219.9840087890625 2617.7383422851562 -189.26788330078125Q2629.6761474609375 -158.5517578125 2652.357177734375 -138.468017578125Q2675.0382080078125 -118.38427734375 2706.7678833007812 -107.7869873046875Q2738.49755859375 -97.189697265625 2778.081298828125 -97.189697265625Z" fill="#121212"/><path class="ltr" style="--i:5" d="M3206.16748046875 0.0V-526.9027099609375H3335.7032470703125V0.0Z" fill="#121212"/><path class="ltr" style="--i:6" d="M3684.0972900390625 12.0Q3637.583740234375 12.0 3597.3756103515625 4.45135498046875Q3557.16748046875 -3.0972900390625 3526.862060546875 -20.54864501953125Q3496.556640625 -38.0 3479.6539306640625 -67.7081298828125Q3462.751220703125 -97.416259765625 3462.751220703125 -141.83251953125Q3462.751220703125 -205.9298095703125 3497.94580078125 -241.88116455078125Q3533.140380859375 -277.83251953125 3597.2863159179688 -293.78387451171875Q3661.4322509765625 -309.7352294921875 3746.9322509765625 -313.637939453125Q3832.4322509765625 -317.5406494140625 3932.0430908203125 -317.5406494140625V-341.4864501953125Q3932.0430908203125 -377.8214111328125 3915.44580078125 -398.94024658203125Q3898.8485107421875 -420.05908203125 3863.3756103515625 -428.9482421875Q3827.9027099609375 -437.83740234375 3769.5677490234375 -437.83740234375Q3722.2327880859375 -437.83740234375 3687.4544677734375 -431.1563720703125Q3652.6761474609375 -424.475341796875 3633.6761474609375 -411.50244140625Q3614.6761474609375 -398.529541015625 3614.6761474609375 -379.6539306640625V-366.38916015625H3485.4322509765625Q3484.4322509765625 -370.4864501953125 3483.9322509765625 -374.583740234375Q3483.4322509765625 -378.6810302734375 3483.4322509765625 -383.8756103515625Q3483.4322509765625 -430.972900390625 3516.8485107421875 -465.72967529296875Q3550.2647705078125 -500.4864501953125 3616.2432250976562 -519.694580078125Q3682.2216796875 -538.9027099609375 3780.7623291015625 -538.9027099609375Q3872.5948486328125 -538.9027099609375 3935.1219482421875 -521.9027099609375Q3997.6490478515625 -504.9027099609375 4029.6139526367188 -465.85406494140625Q4061.578857421875 -426.805419921875 4061.578857421875 -360.416259765625V-128.16259765625Q4061.578857421875 -108.7734375 4069.0302124023438 -98.91937255859375Q4076.4815673828125 -89.0653076171875 4095.6761474609375 -89.0653076171875H4146.38427734375V-4.61083984375Q4135.411376953125 -0.3189697265625 4109.7869873046875 5.74322509765625Q4084.16259765625 11.805419921875 4054.2056884765625 11.805419921875Q4011.27587890625 11.805419921875 3987.748779296875 0.56219482421875Q3964.2216796875 -10.6810302734375 3954.3540649414062 -30.0701904296875Q3944.4864501953125 -49.4593505859375 3940.8756103515625 -73.0430908203125H3932.972900390625Q3905.0701904296875 -46.16748046875 3865.7296752929688 -26.7783203125Q3826.38916015625 -7.38916015625 3780.0972900390625 2.305419921875Q3733.805419921875 12.0 3684.0972900390625 12.0ZM3714.88671875 -89.0653076171875Q3748.5406494140625 -89.0653076171875 3786.11083984375 -96.6490478515625Q3823.6810302734375 -104.2327880859375 3857.16748046875 -118.6083984375Q3890.6539306640625 -132.9840087890625 3911.3485107421875 -154.4569091796875Q3932.0430908203125 -175.9298095703125 3932.0430908203125 -203.805419921875V-233.8214111328125Q3817.61083984375 -233.8214111328125 3742.1650390625 -226.27276611328125Q3666.71923828125 -218.72412109375 3629.6490478515625 -199.8485107421875Q3592.578857421875 -180.972900390625 3592.578857421875 -145.5406494140625Q3592.578857421875 -122.081298828125 3610.5653076171875 -110.05975341796875Q3628.5517578125 -98.0382080078125 3656.830078125 -93.5517578125Q3685.1083984375 -89.0653076171875 3714.88671875 -89.0653076171875Z" fill="#121212"/><path class="dot" style="--i:0" fill="#a83a22" d="M731.0 -733.6L870.9 -693.0L870.9 -606.6L766.0 -606.6Z"/><path class="dot" style="--i:1" fill="#a83a22" d="M3201.0 -733.6L3340.9 -693.0L3340.9 -606.6L3236.0 -606.6Z"/></svg></a>
+    <nav aria-label="Sezioni">
+      <ul>
+        <li><a href="#come-funziona">Come funziona</a></li>
+        <li><a href="#registro">Il registro</a></li>
+        <li><a href="#agenti">Agenti</a></li>
+        <li><a href="#a-casa-tua">A casa tua</a></li>
+        <li><a href="presentazione/">Presentazione</a></li>
+      </ul>
+    </nav>
+    <!-- SEGNAPOSTO: sostituire demo@ESEMPIO.it con l'indirizzo reale (compare in tre punti: cercare «ESEMPIO»). -->
+    <a class="btn" href="mailto:demo@ESEMPIO.it?subject=Richiesta%20di%20una%20demo%20di%20Sinopia">Richiedi una demo</a>
+  </div>
+</header>
+
+<main id="contenuto">
+
+<section class="hero" aria-labelledby="titolo">
+  <div class="wrap">
+    <div class="hero-testo">
+      <h1 id="titolo">Dalle call al registro di progetto, con una persona che approva ogni modifica.</h1>
+      <p class="sotto">Sinopia trasforma call, mail e chat di progetto in un registro strutturato: requisiti, decisioni, punti aperti, domande, attività, rischi e glossario. Ogni elemento nasce da una citazione della fonte, e nulla entra senza l’approvazione di una persona.</p>
+      <div class="hero-azioni">
+        <a class="btn" href="mailto:demo@ESEMPIO.it?subject=Richiesta%20di%20una%20demo%20di%20Sinopia">Richiedi una demo <svg aria-hidden="true"><use href="#i-freccia"/></svg></a>
+        <a class="link-freccia" href="#come-funziona">Come funziona</a>
+      </div>
+    </div>
+
+    <div class="proposta" id="proposta" role="region" aria-labelledby="proposta-titolo">
+      <div class="proposta-testa">
+        <h2 id="proposta-titolo">Proposta da revisionare</h2>
+        <span class="esempio">Portale ordini · Esempio</span>
+      </div>
+      <figure class="fonte">
+        <figcaption class="fonte-riga"><span>Trascrizione · Call di allineamento</span><span>Responsabile acquisti</span><span class="mono">00:14:32</span></figcaption>
+        <blockquote><p>Gli ordini sopra i 5.000 euro li approva il responsabile acquisti, sempre. Per i fornitori esteri, invece, la soglia non l’abbiamo ancora decisa.</p></blockquote>
+      </figure>
+      <p class="ops-titolo"><span>Tre operazioni proposte da questa citazione</span><span class="solo-senza-js">In attesa di revisione</span></p>
+      <ol class="ops">
+        <li class="op" data-stato="approvata" data-tipo="decision">
+          <svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-decision-mid"/></svg>
+          <p class="op-tipo">Nuova decisione <span class="chip" data-tipo="decision">D-14</span></p>
+          <p class="op-titolo">Gli ordini oltre 5.000 € richiedono l’approvazione del responsabile acquisti</p>
+          <p class="op-meta">Confidenza alta</p>
+          <p class="op-esito"><svg aria-hidden="true"><use href="#i-fatto"/></svg><span>Approvata: è nel registro come decisione accettata.</span></p>
+        </li>
+        <li class="op" data-stato="in-attesa" data-tipo="requirement" data-codice="R-13" data-look-dopo="laid4" data-stato-dopo="requisito attivo">
+          <svg class="ts stende" data-look="neutral" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-requirement-mid"/></svg>
+          <p class="op-tipo">Nuovo requisito <span class="chip" data-tipo="requirement" hidden>R-13</span></p>
+          <p class="op-titolo">Un ordine oltre 5.000 € resta in attesa finché il responsabile acquisti non lo approva</p>
+          <p class="op-meta">Confidenza alta</p>
+          <div class="op-azioni"></div>
+          <p class="op-esito" aria-live="polite"></p>
+        </li>
+        <li class="op" data-stato="in-attesa" data-tipo="open_point" data-codice="OP-6" data-look-dopo="laid1-open" data-stato-dopo="punto aperto, ancora da decidere">
+          <svg class="ts stende" data-look="neutral" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-open_point-mid"/></svg>
+          <p class="op-tipo">Nuovo punto aperto <span class="chip" data-tipo="open_point" hidden>OP-6</span></p>
+          <p class="op-titolo">Soglia di approvazione per gli ordini ai fornitori esteri</p>
+          <p class="op-meta">Confidenza media</p>
+          <div class="op-azioni"></div>
+          <p class="op-esito" aria-live="polite"></p>
+        </li>
+      </ol>
+      <div class="proposta-piede">
+        <span>Revisione operazione per operazione: approva, modifica o rifiuta con un motivo.</span>
+        <button type="button" class="mini mini--testo" id="ripristina" hidden>Ripristina l’esempio</button>
+      </div>
+      <p class="visually-hidden" id="annuncio" aria-live="polite"></p>
+    </div>
+    <p class="hero-nota"><svg class="ts" data-tipo="open_point" data-look="laid1-open" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-open_point-mid"/></svg><span>Dallo stesso registro nascono la wiki del progetto, la chat e un server MCP per i vostri agenti. Si installa sui vostri server.</span></p>
+  </div>
+</section>
+
+<div class="wrap giunto" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 6 L41 3.6 L42.2 8.4 L100 5"/></svg></div>
+
+<section class="problema" aria-labelledby="problema-titolo">
+  <div class="wrap">
+    <div class="intro-sezione">
+      <h2 id="problema-titolo">Le decisioni si perdono tra una call e l’altra.</h2>
+      <p>Un progetto si decide a pezzi, in luoghi diversi. Quando serve sapere che cosa è stato deciso, e perché, bisogna ricostruirlo.</p>
+    </div>
+    <div class="dispersi">
+      <div class="disperso">
+        <h3>Nella call</h3>
+        <p>Si decide a voce. Una settimana dopo nessuno ricorda chi l’ha detto, quando, e con quali eccezioni.</p>
+      </div>
+      <div class="disperso">
+        <h3>Nella mail</h3>
+        <p>La conferma del cliente resta nella casella di una persona sola, sotto il resto della corrispondenza.</p>
+      </div>
+      <div class="disperso">
+        <h3>Nel documento</h3>
+        <p>L’analisi funzionale scritta all’inizio invecchia alla prima modifica, e nessuno sa più quale versione vale.</p>
+      </div>
+    </div>
+    <p class="problema-chiusa">E chi scrive il codice, una persona o un agente, parte da ciò che trova: spesso un documento vecchio.</p>
+  </div>
+</section>
+
+<div class="wrap giunto" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 4 L63 6.4 L64 2.2 L100 5.2"/></svg></div>
+
+<section id="come-funziona" aria-labelledby="come-titolo">
+  <div class="wrap">
+    <div class="intro-sezione">
+      <h2 id="come-titolo">Come funziona: a giornate.</h2>
+      <p>Un affresco si dipinge a giornate: ogni giorno si stende l’intonaco su una sola porzione, e i giunti restano visibili. Il registro cresce allo stesso modo, una fonte alla volta, e si vede sempre che cosa è deciso e che cosa è ancora aperto.</p>
+    </div>
+    <ol class="giornate">
+        <li class="giornata g1" style="--i:0">
+          <h3><span class="num" aria-hidden="true">1</span>Carichi la fonte</h3>
+          <p>Le trascrizioni delle call, le mail, le chat e i documenti del progetto. Puoi aggiungere il contesto che serve per leggerla.</p>
+          <ul class="formati" aria-label="Formati accettati">
+            <li>.vtt</li><li>.srt</li><li>.eml</li><li>.msg</li><li>.md</li><li>.txt</li><li>.pdf</li><li>.docx</li><li>.pptx</li><li>.html</li><li>immagini</li>
+          </ul>
+        </li>
+        <li class="giornata g2" style="--i:1">
+          <h3><span class="num" aria-hidden="true">2</span>Sinopia propone</h3>
+          <p>L’LLM dell’app, oppure il vostro agente via MCP, legge la fonte e propone operazioni sul registro. Ognuna porta la citazione da cui nasce e una confidenza.</p>
+        </li>
+        <li class="giornata g3" style="--i:2">
+          <h3><span class="num" aria-hidden="true">3</span>Una persona approva</h3>
+          <p>Revisione operazione per operazione: approva, modifica, o rifiuta con un motivo. Solo ciò che è approvato entra nel registro.</p>
+        </li>
+        <li class="giornata g4" style="--i:3">
+          <svg class="disegno" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polygon class="bordo" points="0.6,3.4 100,0 100,100 0,100"/>
+          </svg>
+          <svg class="tratti" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L100 6 M14 40 L100 10.8 M28 40 L100 15.5 M42 40 L100 20.3 M56 40 L100 25 M70 40 L100 29.8 M84 40 L100 34.6"/></svg>
+          <div class="contenuto">
+            <h3><span class="num" aria-hidden="true">4</span>La wiki da aggiornare <span class="da-stendere">da stendere</span></h3>
+            <p>Il registro è cambiato. Ogni capitolo della wiki, l’analisi funzionale viva del progetto, mostra che cosa è nuovo: le fonti e gli elementi non ancora nel testo. Lo riscrive l’LLM dell’app o il vostro agente via MCP.</p>
+          </div>
+        </li>
+    </ol>
+    <p class="giornate-nota"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#121212" fill-rule="evenodd" d="M27.37 0L0 0L0 20.39L24.14 18.03ZM17.44 47.64L23.45 21.31L0.16 23.59L0 22L0 48L19 48ZM30.57 0.28L27.45 17.7L27.55 17.69L27.38 18.44L48 25.31L48 0L29 0Z"/><path fill="#a83a22" fill-rule="evenodd" d="M47.49 28.52L26.67 21.58L20.64 48L48 48L48 27Z"/></svg><span>Le tre giornate stese e quella ancora da fare sono anche il simbolo di Sinopia.</span></p>
+  </div>
+</section>
+
+<div class="wrap giunto" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 L28 7 L29.4 2.8 L100 4.6"/></svg></div>
+
+<section aria-labelledby="pari-titolo">
+  <div class="wrap">
+    <div class="intro-sezione">
+      <h2 id="pari-titolo">Due promesse, alla pari.</h2>
+      <p>Sinopia regge su due meccanismi che valgono uno quanto l’altro: senza il primo il registro non è affidabile, senza il secondo resta un documento in più.</p>
+    </div>
+    <div class="pari">
+      <article class="meccanismo" aria-labelledby="m1">
+        <h3 id="m1">Tracciabile, e approvato da una persona</h3>
+        <p>Ogni elemento porta con sé la citazione da cui nasce: la fonte, chi parlava, il minuto. Nulla entra nel registro senza che qualcuno abbia approvato l’operazione che lo crea o lo cambia.</p>
+        <div class="prova">
+          <ol class="traccia">
+            <li><span class="segno"><svg class="ts" data-tipo="decision" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-decision-small"/></svg></span><div><p class="cosa">Elemento <span class="chip" data-tipo="decision">D-14</span></p><p class="valore">Gli ordini oltre 5.000 € richiedono l’approvazione del responsabile acquisti</p></div></li>
+            <li><span class="segno"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M5 6h16M5 11h16M5 16h10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><div><p class="cosa">Citazione · Call di allineamento · <span class="mono">00:14:32</span></p><p class="valore">«Gli ordini sopra i 5.000 euro li approva il responsabile acquisti, sempre.»</p></div></li>
+            <li><span class="segno"><svg viewBox="0 0 20 20" aria-hidden="true"><use href="#i-fatto"/></svg></span><div><p class="cosa">Revisione</p><p class="valore">Approvata da una persona del team, con la confidenza indicata nella proposta</p></div></li>
+          </ol>
+        </div>
+      </article>
+      <div class="giunto-v" aria-hidden="true"><svg viewBox="0 0 10 100" preserveAspectRatio="none"><path d="M5 0 L6.6 46 L2.4 47.4 L4.4 100"/></svg></div>
+      <article class="meccanismo" aria-labelledby="m2">
+        <h3 id="m2">Un registro solo, per persone e agenti</h3>
+        <p>Gli stessi codici valgono nella wiki, nella chat e nel server MCP. La conoscenza del progetto diventa input diretto per chi scrive il codice, che sia una persona o il suo agente.</p>
+        <div class="prova">
+          <table class="stesso">
+            <caption class="visually-hidden">Lo stesso elemento D-14 letto da tre punti</caption>
+            <tbody>
+              <tr><th scope="row">Nella wiki</th><td>Capitolo «Ordini», con il codice <span class="chip" data-tipo="decision">D-14</span> accanto alla regola</td></tr>
+              <tr><th scope="row">Nella chat</th><td>«Chi approva gli ordini sopra soglia?» La risposta cita <span class="chip" data-tipo="decision">D-14</span></td></tr>
+              <tr><th scope="row">Nel vostro agente</th><td><span class="mono">get_item {"code": "D-14"}</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="wrap giunto" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 4.4 L52 6.2 L53.2 2.6 L100 5.6"/></svg></div>
+
+<section id="registro" aria-labelledby="registro-titolo">
+  <div class="wrap">
+    <div class="intro-sezione">
+      <h2 id="registro-titolo">Il registro: sette tipi, codici che tutti leggono.</h2>
+      <p>Ogni elemento ha un codice breve, lo stesso per le persone e per gli agenti. La sua tessera dice lo stato a giornate: quelle stese sono fatte, quella in sinopia è ancora aperta.</p>
+    </div>
+    <table class="registro-tab">
+      <caption class="visually-hidden">I sette tipi del registro, con codice, contenuto e stati</caption>
+      <thead><tr><th scope="col">Tipo</th><th scope="col">Codice</th><th scope="col">Che cosa raccoglie</th><th scope="col">Stati</th></tr></thead>
+      <tbody>
+        <tr data-tipo="requirement"><th scope="row"><span class="tipo"><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-requirement-mid"/></svg><span class="tipo-nome">Requisito</span></span></th><td class="codice"><span class="chip" data-tipo="requirement">R-12</span></td><td class="def">Ciò che il sistema deve fare, con i criteri di accettazione.</td><td class="stati-cella"><ul class="stati" aria-label="Stati: Attivo, Rifiutato"><li><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-requirement-small"/></svg>Attivo</li><li><svg class="ts" data-look="rejected" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-requirement-small"/></svg>Rifiutato</li></ul></td></tr>
+        <tr data-tipo="decision"><th scope="row"><span class="tipo"><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-decision-mid"/></svg><span class="tipo-nome">Decisione</span></span></th><td class="codice"><span class="chip" data-tipo="decision">D-3</span></td><td class="def">Una scelta presa, con la fonte che la documenta.</td><td class="stati-cella"><ul class="stati" aria-label="Stati: Proposta, Accettata, Superata"><li><svg class="ts" data-look="laid2-open" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-decision-small"/></svg>Proposta</li><li><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-decision-small"/></svg>Accettata</li><li><svg class="ts" data-look="faded" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-decision-small"/></svg>Superata</li></ul></td></tr>
+        <tr data-tipo="open_point"><th scope="row"><span class="tipo"><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-open_point-mid"/></svg><span class="tipo-nome">Punto aperto</span></span></th><td class="codice"><span class="chip" data-tipo="open_point">OP-2</span></td><td class="def">Una questione ancora da decidere.</td><td class="stati-cella"><ul class="stati" aria-label="Stati: Aperto, In discussione, Chiuso"><li><svg class="ts" data-look="laid1-open" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-open_point-small"/></svg>Aperto</li><li><svg class="ts" data-look="laid2-open" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-open_point-small"/></svg>In discussione</li><li><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-open_point-small"/></svg>Chiuso</li></ul></td></tr>
+        <tr data-tipo="question"><th scope="row"><span class="tipo"><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-question-mid"/></svg><span class="tipo-nome">Domanda</span></span></th><td class="codice"><span class="chip" data-tipo="question">Q-7</span></td><td class="def">Ciò che va chiesto a qualcuno, con il destinatario.</td><td class="stati-cella"><ul class="stati" aria-label="Stati: Aperta, Con risposta, Obsoleta"><li><svg class="ts" data-look="laid1-open" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-question-small"/></svg>Aperta</li><li><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-question-small"/></svg>Con risposta</li><li><svg class="ts" data-look="faded" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-question-small"/></svg>Obsoleta</li></ul></td></tr>
+        <tr data-tipo="task"><th scope="row"><span class="tipo"><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-task-mid"/></svg><span class="tipo-nome">Attività</span></span></th><td class="codice"><span class="chip" data-tipo="task">T-5</span></td><td class="def">Un lavoro da fare, con release e scadenza.</td><td class="stati-cella"><ul class="stati" aria-label="Stati: Da fare, In corso, Completata, Annullata"><li><svg class="ts" data-look="laid1-open" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-task-small"/></svg>Da fare</li><li><svg class="ts" data-look="laid2-open" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-task-small"/></svg>In corso</li><li><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-task-small"/></svg>Completata</li><li><svg class="ts" data-look="faded" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-task-small"/></svg>Annullata</li></ul></td></tr>
+        <tr data-tipo="risk"><th scope="row"><span class="tipo"><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-risk-mid"/></svg><span class="tipo-nome">Rischio</span></span></th><td class="codice"><span class="chip" data-tipo="risk">RK-1</span></td><td class="def">Ciò che può andare storto, finché non è mitigato.</td><td class="stati-cella"><ul class="stati" aria-label="Stati: Accaduto, Identificato, Mitigato, Chiuso"><li><svg class="ts" data-look="laid1-open" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-risk-small"/></svg>Accaduto</li><li><svg class="ts" data-look="laid2-open" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-risk-small"/></svg>Identificato</li><li><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-risk-small"/></svg>Mitigato</li><li><svg class="ts" data-look="faded" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-risk-small"/></svg>Chiuso</li></ul></td></tr>
+        <tr data-tipo="glossary"><th scope="row"><span class="tipo"><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-glossary-mid"/></svg><span class="tipo-nome">Glossario</span></span></th><td class="codice"><span class="chip" data-tipo="glossary">G-4</span></td><td class="def">Le parole del progetto, con il loro significato.</td><td class="stati-cella"><ul class="stati" aria-label="Stati: Attiva, Obsoleta"><li><svg class="ts" data-look="laid4" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-glossary-small"/></svg>Attiva</li><li><svg class="ts" data-look="faded" viewBox="0 0 48 48" aria-hidden="true"><use href="#ts-glossary-small"/></svg>Obsoleta</li></ul></td></tr>
+      </tbody>
+    </table>
+    <p class="nota-tab">Le tessere sono quelle dell’app. Gli stati elencati sono il ciclo di vita di ogni tipo.</p>
+    <p class="extra">In più, collegate agli elementi: le schermate Figma <span class="chip" data-tipo="screen">S-3</span> e gli allegati del progetto <span class="chip" data-tipo="attachment">A-2</span>.</p>
+  </div>
+</section>
+
+<section id="agenti" class="scura agenti" aria-labelledby="agenti-titolo">
+  <div class="wrap">
+    <div>
+      <h2 id="agenti-titolo">Per gli agenti, lo stesso registro.</h2>
+      <p class="lead">Ogni progetto ha il suo <strong>server MCP</strong>, con un token per persona. È alla pari con l’interfaccia: elementi, moduli, fonti, wiki, piano, debrief e validazione si leggono e si propongono anche da lì.</p>
+      <div class="solo-mcp">
+        <h3>Modalità solo MCP</h3>
+        <p>Con l’LLM dell’app spento, ogni funzione resta disponibile: il lavoro lo fa il vostro agente, e una persona continua ad approvare.</p>
+      </div>
+    </div>
+    <div>
+      <div class="terminale">
+        <div class="terminale-testa"><span>Il vostro agente chiede</span><span>Esempio</span></div>
+<pre tabindex="0" aria-label="Chiamata al tool get_item"><span class="v">get_item</span> <span class="c">{</span><span class="k">"code"</span><span class="c">:</span> <span class="v accento">"D-14"</span><span class="c">}</span></pre>
+      </div>
+      <div class="terminale">
+        <div class="terminale-testa"><span>Sinopia risponde (estratto)</span><span>Portale ordini · Esempio</span></div>
+<pre tabindex="0" aria-label="Risposta di get_item, estratto"><span class="c">{</span>
+  <span class="k">"code"</span><span class="c">:</span> <span class="v accento">"D-14"</span><span class="c">,</span>
+  <span class="k">"type"</span><span class="c">:</span> <span class="c">{</span> <span class="k">"value"</span><span class="c">:</span> <span class="v">"decision"</span><span class="c">,</span> <span class="k">"label"</span><span class="c">:</span> <span class="v">"Decisione"</span> <span class="c">},</span>
+  <span class="k">"status"</span><span class="c">:</span> <span class="c">{</span> <span class="k">"value"</span><span class="c">:</span> <span class="v">"accepted"</span><span class="c">,</span> <span class="k">"label"</span><span class="c">:</span> <span class="v">"Accettata"</span> <span class="c">},</span>
+  <span class="k">"title"</span><span class="c">:</span> <span class="v">"Gli ordini oltre 5.000 € richiedono</span>
+<span class="v">            l’approvazione del responsabile acquisti"</span><span class="c">,</span>
+  <span class="k">"module"</span><span class="c">:</span> <span class="c">{</span> <span class="k">"code"</span><span class="c">:</span> <span class="v">"ORD"</span><span class="c">,</span> <span class="k">"name"</span><span class="c">:</span> <span class="v">"Ordini"</span> <span class="c">},</span>
+  <span class="k">"evidence"</span><span class="c">: [</span>
+    <span class="c">{</span>
+      <span class="k">"quote"</span><span class="c">:</span> <span class="v">"Gli ordini sopra i 5.000 euro li approva</span>
+<span class="v">                il responsabile acquisti, sempre."</span><span class="c">,</span>
+      <span class="k">"speaker"</span><span class="c">:</span> <span class="v">"Responsabile acquisti"</span><span class="c">,</span>
+      <span class="k">"source"</span><span class="c">:</span> <span class="c">{</span> <span class="k">"title"</span><span class="c">:</span> <span class="v">"Call di allineamento"</span><span class="c">,</span>
+                  <span class="k">"type"</span><span class="c">:</span> <span class="c">{</span> <span class="k">"label"</span><span class="c">:</span> <span class="v">"Trascrizione"</span> <span class="c">} }</span>
+    <span class="c">}</span>
+  <span class="c">],</span>
+  <span class="c">…</span>
+<span class="c">}</span></pre>
+        <p class="scorri">Il blocco scorre di lato.</p>
+      </div>
+      <dl class="strumenti">
+        <div><dt>list_open_items</dt><dd>Ciò che nel progetto è ancora da chiudere: decisioni da prendere, domande da rispondere, rischi.</dd></div>
+        <div><dt>propose_changes</dt><dd>L’agente propone le operazioni estratte da una fonte; un revisore le approva nella pagina Proposte.</dd></div>
+        <div><dt>raise_question</dt><dd>Apre una domanda per il team quando la specifica è ambigua.</dd></div>
+        <div><dt>get_feature_context</dt><dd>Tutto ciò che serve per scrivere la specifica, da una ricerca (<code>query</code>) o da un modulo (<code>module_code</code>).</dd></div>
+        <div><dt>feature_spec<span class="tipo-str">prompt</span></dt><dd>Scrive la specifica funzionale di un modulo dal registro, con le ambiguità aperte come domande.</dd></div>
+        <div><dt>wiki:// · glossary://<span class="tipo-str">resource</span></dt><dd>La wiki e il glossario del progetto.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="ricava-titolo">
+  <div class="wrap">
+    <div class="intro-sezione">
+      <h2 id="ricava-titolo">Che cosa ne ricava il progetto.</h2>
+      <p>Dal registro approvato nascono i documenti e gli strumenti di tutti i giorni, per il team e per il cliente.</p>
+    </div>
+    <div class="viste">
+      <div class="vista">
+        <h3>Wiki, vista del team <span>con i codici</span></h3>
+        <p class="regola">Un ordine oltre 5.000 € resta in attesa finché il responsabile acquisti non lo approva. <span class="chip" data-tipo="requirement">R-13</span> <span class="chip" data-tipo="decision">D-14</span></p>
+        <p class="sotto-regola">Da confermare: soglia per i fornitori esteri <span class="chip" data-tipo="open_point">OP-6</span></p>
+      </div>
+      <div class="vista">
+        <h3>Wiki, vista del cliente <span>senza codici né gergo</span></h3>
+        <p class="regola">Un ordine oltre 5.000 € resta in attesa finché il responsabile acquisti non lo approva.</p>
+        <p class="sotto-regola">Da confermare: la soglia per i fornitori esteri.</p>
+      </div>
+    </div>
+    <ul class="ricava">
+      <li><h3>Wiki come deck</h3><p>L’indice della wiki diventa una sequenza di diapositive, con il modo presentazione per la call.</p></li>
+      <li><h3>Prossima call</h3><p>Che cosa chiedere, e a chi: le domande aperte raccolte per destinatario.</p></li>
+      <li><h3>Debrief della call</h3><p>Presenti, sezioni fisse, codici e timestamp che riportano al punto della trascrizione.</p></li>
+      <li><h3>Chat di progetto</h3><p>Risponde con i tool sul registro, sul piano e sui SAL, e cita i codici.</p></li>
+      <li><h3>Piano e SAL</h3><p>Release e MVP, Gantt o calendario. Ogni SAL è un’istantanea del piano, con le differenze dal precedente.</p></li>
+      <li><h3>Schermate Figma</h3><p>Importate da Figma e collegate agli elementi che descrivono.</p></li>
+      <li><h3>Portale del cliente</h3><p>In sola lettura: avanzamento, «Serve da voi», SAL, wiki e documenti che il team pubblica.</p></li>
+    </ul>
+  </div>
+</section>
+
+<div class="wrap giunto" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5.6 L71 3.4 L72.4 7.8 L100 4.8"/></svg></div>
+
+<section id="a-casa-tua" class="casa" aria-labelledby="casa-titolo">
+  <div class="wrap">
+    <div>
+      <h2 id="casa-titolo">A casa tua.</h2>
+      <p class="lead">Sinopia si installa sui vostri server, con una licenza. I contenuti dei vostri clienti restano dove li tenete voi.</p>
+      <div class="comandi">
+<pre tabindex="0" aria-label="Comandi di installazione e aggiornamento"><span class="c"># installazione</span>
+./install.sh --dir /opt/sinopia
+<span class="c"># aggiornamento, con backup prima</span>
+./update.sh --dir /opt/sinopia &lt;versione&gt;</pre>
+      </div>
+      <div class="prova-licenza">
+        <svg class="ts" data-tipo="task" data-look="laid2-open" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true"><use href="#ts-task-mid"/></svg>
+        <p><strong>Si prova senza licenza</strong>, con 3 utenti e 1 progetto.</p>
+      </div>
+    </div>
+    <dl class="fatti">
+      <div><dt>Installazione</dt><dd>Compose self-host con Caddy e TLS automatico. <code>install.sh</code> prepara tutto, <code>update.sh</code> aggiorna facendo prima il backup.</dd></div>
+      <div><dt>Progetti isolati</dt><dd>Ogni progetto vede solo i propri dati, nell’interfaccia, nella chat e nel server MCP.</dd></div>
+      <div><dt>Il modello che scegliete</dt><dd>Anthropic, OpenRouter, Azure OpenAI o un endpoint compatibile OpenAI come Ollama o vLLM, quindi anche modelli locali. Le chiavi sono cifrate.</dd></div>
+      <div><dt>Telemetria</dt><dd>Spenta di default. Se un amministratore la attiva, vede prima l’anteprima esatta di ciò che verrebbe inviato.</dd></div>
+      <div><dt>Diagnostica</dt><dd>Un pacchetto diagnostico senza dati del cliente, per l’assistenza.</dd></div>
+      <div><dt>Esportazione</dt><dd>L’intero progetto in un file ZIP, con i file originali.</dd></div>
+      <div><dt>Licenza</dt><dd>Firmata, per cliente, e installata dalle Impostazioni. A licenza scaduta tutto resta consultabile ed esportabile, in sola lettura.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<div class="wrap giunto" aria-hidden="true"><svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 4.8 L34 6.6 L35.2 2.4 L100 5.4"/></svg></div>
+
+<section class="chiusura" aria-labelledby="chiusura-titolo">
+  <div class="wrap">
+    <div class="aperta">
+      <svg class="disegno" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="bordo" points="0,2 100,0 99.4,100 0.6,100"/></svg>
+      <svg class="tratti" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L100 6 M14 40 L100 10.8 M28 40 L100 15.5 M42 40 L100 20.3 M56 40 L100 25 M70 40 L100 29.8 M84 40 L100 34.6"/></svg>
+      <h2 id="chiusura-titolo">Vediamo insieme la prima giornata del vostro registro.</h2>
+      <span class="da-stendere">da stendere</span>
+    </div>
+    <div class="azione">
+      <p>Vi mostriamo Sinopia dall’inizio alla fine: una call caricata, la proposta, la revisione, la wiki e un agente collegato via MCP.</p>
+      <a class="btn" href="mailto:demo@ESEMPIO.it?subject=Richiesta%20di%20una%20demo%20di%20Sinopia">Richiedi una demo <svg aria-hidden="true"><use href="#i-freccia"/></svg></a>
+      <p class="indirizzo">Oppure scrivete a <a href="mailto:demo@ESEMPIO.it">demo@ESEMPIO.it</a></p>
+    </div>
+  </div>
+</section>
+
 </main>
+
+<footer class="piede scura">
+  <div class="wrap">
+    <a class="marchio" href="#contenuto" aria-label="Sinopia, inizio pagina"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="-901 -734 5048 919"><g transform="translate(-901.3 -733.6) scale(15.2830)"><path fill="#e9e8e4" fill-rule="evenodd" d="M28.14 0L0 0L0 21.15L24.78 18.72ZM18.17 47.81L24.41 20.46L0.08 22.85L0 22L0 48L19 48ZM29.84 0.15L26.54 18.54L26.59 18.54L26.5 18.94L48 26.1L48 0L29 0Z"/><path fill="#e0775a" fill-rule="evenodd" d="M46.98 27.55L27.18 33.99L27.48 33.55L27.84 33.05L28.21 32.56L28.6 32.08L28.99 31.61L29.4 31.14L29.82 30.69L29.85 30.67L43.25 26.31L42.29 25.99L30.79 29.73L31.14 29.4L31.61 28.99L32.08 28.6L32.56 28.21L33.05 27.84L33.55 27.48L34.06 27.13L34.57 26.79L35.1 26.47L35.63 26.16L36.17 25.86L36.71 25.58L37.27 25.31L37.83 25.05L38.39 24.81L38.55 24.75L36.04 23.91L35.92 23.97L35.9 23.98L35.33 24.27L35.31 24.28L34.75 24.59L34.73 24.6L34.18 24.92L34.16 24.93L33.62 25.27L33.6 25.28L33.18 25.55L24.34 28.43L24.18 29.11L31.56 26.71L31.46 26.79L31.44 26.8L30.94 27.2L30.93 27.21L30.44 27.62L30.42 27.64L29.94 28.06L29.93 28.08L29.46 28.51L29.44 28.53L28.99 28.97L28.97 28.99L28.53 29.44L28.51 29.46L28.08 29.93L28.06 29.94L27.64 30.42L27.62 30.44L27.25 30.88L23.5 32.1L23.34 32.78L26.58 31.73L26.4 31.97L26.39 31.98L26.01 32.5L26 32.52L25.64 33.05L25.63 33.06L25.28 33.6L25.27 33.62L24.93 34.16L24.92 34.18L24.6 34.73L24.59 34.75L24.54 34.85L22.74 35.43L22.43 36.79L23.75 36.36L23.69 36.49L23.68 36.51L23.41 37.09L23.4 37.11L23.15 37.7L23.14 37.72L22.91 38.31L22.9 38.33L22.68 38.93L22.67 38.95L22.58 39.2L21.82 39.44L21.67 40.12L22.35 39.9L22.26 40.18L22.26 40.2L22.08 40.81L22.07 40.84L21.91 41.45L21.9 41.47L21.76 42.1L21.75 42.12L21.62 42.74L21.61 42.76L21.59 42.92L20.99 43.12L20.83 43.8L21.47 43.59L21.39 44.04L21.39 44.06L21.3 44.7L21.3 44.72L21.23 45.35L21.23 45.37L21.17 46.01L21.17 46.03L21.17 46.14L20.23 46.45L19.87 48L48 48L48 27L47.73 27.81ZM25.05 37.83L25.31 37.27L25.58 36.71L25.86 36.17L26.16 35.63L26.2 35.57L47.3 28.71L47.3 31.17L24.78 38.48L24.81 38.39ZM23.81 41.31L23.98 40.71L24.17 40.13L24.37 39.54L24.49 39.21L47.3 31.8L47.3 34.57L23.56 42.28L23.65 41.9ZM23.17 44.32L23.27 43.71L23.38 43.1L23.41 42.96L47.3 35.2L47.3 37.65L23.02 45.54L23.09 44.93ZM22.93 46.83L47.3 38.91L47.3 41.37L29.03 47.3L22.91 47.3ZM47.3 42L47.3 44.77L39.5 47.3L30.98 47.3ZM47.3 47.3L41.44 47.3L47.3 45.4ZM18.28 48L19 48L18.32 47.84ZM33.4 23.03L31.48 22.39L25.25 24.41L24.94 25.78ZM26.01 21.08L25.86 21.76L27.75 21.15L26.79 20.83Z"/></g><path fill="#e9e8e4" d="M327.1083984375 12.0Q269.1083984375 12.0 216.83807373046875 2.5Q164.5677490234375 -7.0 124.89471435546875 -26.0Q85.2216796875 -45.0 62.4027099609375 -75.305419921875Q39.583740234375 -105.61083984375 39.583740234375 -147.3189697265625Q39.583740234375 -152.3189697265625 40.083740234375 -156.5135498046875Q40.583740234375 -160.7081298828125 41.583740234375 -164.7081298828125H173.9249267578125Q173.9249267578125 -163.5135498046875 173.4249267578125 -160.36761474609375Q172.9249267578125 -157.2216796875 172.9249267578125 -155.1243896484375Q172.9249267578125 -127.9840087890625 195.2032470703125 -112.05975341796875Q217.4815673828125 -96.135498046875 253.00311279296875 -89.44091796875Q288.524658203125 -82.746337890625 328.2056884765625 -82.746337890625Q368.470458984375 -82.746337890625 404.6514892578125 -87.7327880859375Q440.83251953125 -92.71923828125 463.2216796875 -106.192138671875Q485.61083984375 -119.6650390625 485.61083984375 -145.9298095703125Q485.61083984375 -173.6810302734375 461.75677490234375 -186.20257568359375Q437.9027099609375 -198.72412109375 392.74322509765625 -205.56463623046875Q347.583740234375 -212.4051513671875 283.16748046875 -221.4051513671875Q234.583740234375 -228.50244140625 193.93780517578125 -239.50244140625Q153.2918701171875 -250.50244140625 122.93780517578125 -267.9051513671875Q92.583740234375 -285.307861328125 76.2783203125 -312.56463623046875Q59.972900390625 -339.8214111328125 59.972900390625 -379.4322509765625Q59.972900390625 -421.0701904296875 78.74322509765625 -450.9864501953125Q97.5135498046875 -480.9027099609375 133.0406494140625 -500.305419921875Q168.5677490234375 -519.7081298828125 219.83807373046875 -529.305419921875Q271.1083984375 -538.9027099609375 336.2056884765625 -538.9027099609375Q394.302978515625 -538.9027099609375 442.1219482421875 -529.2081298828125Q489.94091796875 -519.5135498046875 525.0166625976562 -500.416259765625Q560.0924072265625 -481.3189697265625 579.8140869140625 -453.46490478515625Q599.5357666015625 -425.61083984375 599.5357666015625 -390.2918701171875Q599.5357666015625 -386.2918701171875 599.5357666015625 -382.88916015625Q599.5357666015625 -379.4864501953125 598.5357666015625 -375.194580078125H466.194580078125V-379.2918701171875Q466.194580078125 -403.6268310546875 447.61083984375 -417.64837646484375Q429.027099609375 -431.669921875 399.60284423828125 -437.91314697265625Q370.1785888671875 -444.1563720703125 335.4002685546875 -444.1563720703125Q321.357177734375 -444.1563720703125 297.03021240234375 -442.91314697265625Q272.7032470703125 -441.669921875 248.05731201171875 -436.6834716796875Q223.411376953125 -431.697021484375 206.60595703125 -421.46734619140625Q189.800537109375 -411.2376708984375 189.800537109375 -392.2647705078125Q189.800537109375 -369.0 214.800537109375 -357.17303466796875Q239.800537109375 -345.3460693359375 280.300537109375 -339.40826416015625Q320.800537109375 -333.470458984375 367.7032470703125 -326.470458984375Q418.216796875 -319.470458984375 463.37628173828125 -310.51910400390625Q508.5357666015625 -301.5677490234375 542.4384765625 -284.71368408203125Q576.3411865234375 -267.859619140625 595.8411865234375 -238.50555419921875Q615.3411865234375 -209.1514892578125 615.3411865234375 -161.3460693359375Q615.3411865234375 -113.1243896484375 596.1817016601562 -79.96490478515625Q577.022216796875 -46.805419921875 540.1546020507812 -26.45135498046875Q503.2869873046875 -6.0972900390625 449.66259765625 2.95135498046875Q396.0382080078125 12.0 327.1083984375 12.0ZM736.16748046875 0.0V-526.9027099609375H865.7032470703125V0.0ZM1016.16748046875 0.0V-526.9027099609375H1120.2598876953125L1129.7734375 -436.3189697265625H1138.6761474609375Q1167.7734375 -475.805419921875 1204.9193725585938 -497.95135498046875Q1242.0653076171875 -520.0972900390625 1283.5166625976562 -529.5Q1324.968017578125 -538.9027099609375 1363.6761474609375 -538.9027099609375Q1437.0924072265625 -538.9027099609375 1486.2518920898438 -516.3405151367188Q1535.411376953125 -493.7783203125 1560.3140869140625 -447.31341552734375Q1585.216796875 -400.8485107421875 1585.216796875 -328.140380859375V0.0H1455.6810302734375V-305.4051513671875Q1455.6810302734375 -341.3509521484375 1445.88916015625 -365.58062744140625Q1436.0972900390625 -389.810302734375 1418.0621948242188 -403.9075927734375Q1400.027099609375 -418.0048828125 1374.943359375 -423.85894775390625Q1349.859619140625 -429.7130126953125 1319.3731689453125 -429.7130126953125Q1274.5948486328125 -429.7130126953125 1234.9760131835938 -411.2265625Q1195.357177734375 -392.7401123046875 1170.5302124023438 -359.7672119140625Q1145.7032470703125 -326.7943115234375 1145.7032470703125 -282.2376708984375V0.0ZM2028.9840087890625 12.0Q1928.7623291015625 12.0 1857.33251953125 -19.04864501953125Q1785.9027099609375 -50.0972900390625 1748.1810302734375 -111.5972900390625Q1710.4593505859375 -173.0972900390625 1710.4593505859375 -263.9027099609375Q1710.4593505859375 -355.7081298828125 1748.1810302734375 -416.7081298828125Q1785.9027099609375 -477.7081298828125 1857.33251953125 -508.305419921875Q1928.7623291015625 -538.9027099609375 2028.9840087890625 -538.9027099609375Q2129.2056884765625 -538.9027099609375 2200.635498046875 -508.305419921875Q2272.0653076171875 -477.7081298828125 2309.7869873046875 -416.7081298828125Q2347.5086669921875 -355.7081298828125 2347.5086669921875 -263.9027099609375Q2347.5086669921875 -173.0972900390625 2309.7869873046875 -111.5972900390625Q2272.0653076171875 -50.0972900390625 2200.635498046875 -19.04864501953125Q2129.2056884765625 12.0 2028.9840087890625 12.0ZM2028.9840087890625 -89.0653076171875Q2085.7623291015625 -89.0653076171875 2127.1865844726562 -107.80853271484375Q2168.61083984375 -126.5517578125 2190.8405151367188 -163.26788330078125Q2213.0701904296875 -199.9840087890625 2213.0701904296875 -253.9027099609375V-273.9027099609375Q2213.0701904296875 -328.8214111328125 2190.8405151367188 -365.03753662109375Q2168.61083984375 -401.253662109375 2127.1865844726562 -419.5455322265625Q2085.7623291015625 -437.83740234375 2028.9840087890625 -437.83740234375Q1972.302978515625 -437.83740234375 1930.830078125 -419.5455322265625Q1889.357177734375 -401.253662109375 1867.1275024414062 -365.03753662109375Q1844.8978271484375 -328.8214111328125 1844.8978271484375 -273.9027099609375V-253.9027099609375Q1844.8978271484375 -199.9840087890625 1867.1275024414062 -163.26788330078125Q1889.357177734375 -126.5517578125 1930.830078125 -107.80853271484375Q1972.302978515625 -89.0653076171875 2028.9840087890625 -89.0653076171875ZM2477.16748046875 185.637939453125V-526.9027099609375H2581.2598876953125L2592.7734375 -443.61083984375H2600.578857421875Q2637.189697265625 -495.416259765625 2690.0437622070312 -517.1594848632812Q2742.8978271484375 -538.9027099609375 2807.4815673828125 -538.9027099609375Q2889.8707275390625 -538.9027099609375 2950.0302124023438 -508.75677490234375Q3010.189697265625 -478.61083984375 3043.2518920898438 -417.61083984375Q3076.3140869140625 -356.61083984375 3076.3140869140625 -263.9027099609375Q3076.3140869140625 -171.2918701171875 3043.800537109375 -109.7918701171875Q3011.2869873046875 -48.2918701171875 2953.078857421875 -18.14593505859375Q2894.8707275390625 12.0 2816.38427734375 12.0Q2773.8978271484375 12.0 2735.800537109375 2.85406494140625Q2697.7032470703125 -6.2918701171875 2666.7032470703125 -24.083740234375Q2635.7032470703125 -41.8756103515625 2613.60595703125 -68.2647705078125H2606.7032470703125V185.637939453125ZM2778.081298828125 -97.189697265625Q2829.6650390625 -97.189697265625 2866.5406494140625 -115.4815673828125Q2903.416259765625 -133.7734375 2923.5486450195312 -169.135498046875Q2943.6810302734375 -204.49755859375 2943.6810302734375 -255.7081298828125V-271.194580078125Q2943.6810302734375 -323.4051513671875 2923.4513549804688 -358.71856689453125Q2903.2216796875 -394.031982421875 2865.3947143554688 -411.87249755859375Q2827.5677490234375 -429.7130126953125 2775.88671875 -429.7130126953125Q2724.1083984375 -429.7130126953125 2685.6841430664062 -411.421142578125Q2647.2598876953125 -393.1292724609375 2626.5302124023438 -357.364501953125Q2605.800537109375 -321.5997314453125 2605.800537109375 -268.4864501953125V-259.3189697265625Q2605.800537109375 -219.9840087890625 2617.7383422851562 -189.26788330078125Q2629.6761474609375 -158.5517578125 2652.357177734375 -138.468017578125Q2675.0382080078125 -118.38427734375 2706.7678833007812 -107.7869873046875Q2738.49755859375 -97.189697265625 2778.081298828125 -97.189697265625ZM3206.16748046875 0.0V-526.9027099609375H3335.7032470703125V0.0ZM3684.0972900390625 12.0Q3637.583740234375 12.0 3597.3756103515625 4.45135498046875Q3557.16748046875 -3.0972900390625 3526.862060546875 -20.54864501953125Q3496.556640625 -38.0 3479.6539306640625 -67.7081298828125Q3462.751220703125 -97.416259765625 3462.751220703125 -141.83251953125Q3462.751220703125 -205.9298095703125 3497.94580078125 -241.88116455078125Q3533.140380859375 -277.83251953125 3597.2863159179688 -293.78387451171875Q3661.4322509765625 -309.7352294921875 3746.9322509765625 -313.637939453125Q3832.4322509765625 -317.5406494140625 3932.0430908203125 -317.5406494140625V-341.4864501953125Q3932.0430908203125 -377.8214111328125 3915.44580078125 -398.94024658203125Q3898.8485107421875 -420.05908203125 3863.3756103515625 -428.9482421875Q3827.9027099609375 -437.83740234375 3769.5677490234375 -437.83740234375Q3722.2327880859375 -437.83740234375 3687.4544677734375 -431.1563720703125Q3652.6761474609375 -424.475341796875 3633.6761474609375 -411.50244140625Q3614.6761474609375 -398.529541015625 3614.6761474609375 -379.6539306640625V-366.38916015625H3485.4322509765625Q3484.4322509765625 -370.4864501953125 3483.9322509765625 -374.583740234375Q3483.4322509765625 -378.6810302734375 3483.4322509765625 -383.8756103515625Q3483.4322509765625 -430.972900390625 3516.8485107421875 -465.72967529296875Q3550.2647705078125 -500.4864501953125 3616.2432250976562 -519.694580078125Q3682.2216796875 -538.9027099609375 3780.7623291015625 -538.9027099609375Q3872.5948486328125 -538.9027099609375 3935.1219482421875 -521.9027099609375Q3997.6490478515625 -504.9027099609375 4029.6139526367188 -465.85406494140625Q4061.578857421875 -426.805419921875 4061.578857421875 -360.416259765625V-128.16259765625Q4061.578857421875 -108.7734375 4069.0302124023438 -98.91937255859375Q4076.4815673828125 -89.0653076171875 4095.6761474609375 -89.0653076171875H4146.38427734375V-4.61083984375Q4135.411376953125 -0.3189697265625 4109.7869873046875 5.74322509765625Q4084.16259765625 11.805419921875 4054.2056884765625 11.805419921875Q4011.27587890625 11.805419921875 3987.748779296875 0.56219482421875Q3964.2216796875 -10.6810302734375 3954.3540649414062 -30.0701904296875Q3944.4864501953125 -49.4593505859375 3940.8756103515625 -73.0430908203125H3932.972900390625Q3905.0701904296875 -46.16748046875 3865.7296752929688 -26.7783203125Q3826.38916015625 -7.38916015625 3780.0972900390625 2.305419921875Q3733.805419921875 12.0 3684.0972900390625 12.0ZM3714.88671875 -89.0653076171875Q3748.5406494140625 -89.0653076171875 3786.11083984375 -96.6490478515625Q3823.6810302734375 -104.2327880859375 3857.16748046875 -118.6083984375Q3890.6539306640625 -132.9840087890625 3911.3485107421875 -154.4569091796875Q3932.0430908203125 -175.9298095703125 3932.0430908203125 -203.805419921875V-233.8214111328125Q3817.61083984375 -233.8214111328125 3742.1650390625 -226.27276611328125Q3666.71923828125 -218.72412109375 3629.6490478515625 -199.8485107421875Q3592.578857421875 -180.972900390625 3592.578857421875 -145.5406494140625Q3592.578857421875 -122.081298828125 3610.5653076171875 -110.05975341796875Q3628.5517578125 -98.0382080078125 3656.830078125 -93.5517578125Q3685.1083984375 -89.0653076171875 3714.88671875 -89.0653076171875Z"/><path fill="#e0775a" d="M731.0 -733.6L870.9 -693.0L870.9 -606.6L766.0 -606.6ZM3201.0 -733.6L3340.9 -693.0L3340.9 -606.6L3236.0 -606.6Z"/></svg></a>
+    <nav aria-label="Sezioni, piè di pagina">
+      <ul>
+        <li><a href="#come-funziona">Come funziona</a></li>
+        <li><a href="#registro">Il registro</a></li>
+        <li><a href="#agenti">Agenti</a></li>
+        <li><a href="#a-casa-tua">A casa tua</a></li>
+        <li><a href="presentazione/">Presentazione</a></li>
+      </ul>
+    </nav>
+    <div class="legale">
+      <span>© 2026 Sinopia. Tutti i diritti riservati.</span>
+      <span>Caratteri Archivo e JetBrains Mono, <a href="OFL.txt">licenza SIL OFL 1.1</a>.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  root.classList.remove('no-js');root.classList.add('js');
+
+  /* Intestazione: filetto quando la pagina scorre */
+  var testata=document.querySelector('.testata');
+  var segna=function(){testata.classList.toggle('staccata',window.scrollY>8)};
+  segna();window.addEventListener('scroll',segna,{passive:true});
+
+  /* Proposta d'esempio: approva, modifica, rifiuta con motivo */
+  var annuncio=document.getElementById('annuncio');
+  var ripristina=document.getElementById('ripristina');
+  var ops=[].slice.call(document.querySelectorAll('.op[data-stato="in-attesa"]'));
+  var iniziale=ops.map(function(op){return op.querySelector('.op-titolo').textContent});
+  function el(tag,attrs,testo){var n=document.createElement(tag);for(var k in attrs){n.setAttribute(k,attrs[k])}if(testo){n.textContent=testo}return n}
+  function dici(t){annuncio.textContent='';setTimeout(function(){annuncio.textContent=t},30)}
+  function icona(id){return '<svg aria-hidden="true"><use href="#'+id+'"/></svg>'}
+  function aggiornaPiede(){ripristina.hidden=!ops.some(function(op){return op.dataset.stato!=='in-attesa'})}
+  function azioni(op){
+    var box=op.querySelector('.op-azioni');box.innerHTML='';
+    var titolo=op.querySelector('.op-titolo').textContent;
+    var a=el('button',{type:'button','class':'mini mini--piena'},'Approva');
+    var m=el('button',{type:'button','class':'mini'},'Modifica');
+    var r=el('button',{type:'button','class':'mini mini--testo'},'Rifiuta');
+    a.setAttribute('aria-label','Approva: '+titolo);m.setAttribute('aria-label','Modifica: '+titolo);r.setAttribute('aria-label','Rifiuta: '+titolo);
+    a.addEventListener('click',function(){approva(op)});
+    m.addEventListener('click',function(){modifica(op)});
+    r.addEventListener('click',function(){rifiuta(op)});
+    box.append(a,m,r);
+  }
+  function approva(op){
+    op.dataset.stato='approvata';
+    op.querySelector('.op-azioni').innerHTML='';
+    op.querySelector('.ts').setAttribute('data-look',op.dataset.lookDopo);
+    op.querySelector('.chip').hidden=false;
+    var esito=op.querySelector('.op-esito');
+    esito.innerHTML=icona('i-fatto')+'<span></span>';
+    esito.querySelector('span').textContent='Approvata: entra nel registro come '+op.dataset.codice+', '+op.dataset.statoDopo+'.';
+    dici('Operazione approvata. '+op.dataset.codice+' entra nel registro.');
+    aggiornaPiede();
+    var prossima=ops.filter(function(o){return o.dataset.stato==='in-attesa'})[0];
+    var f=prossima?prossima.querySelector('.op-azioni .mini--piena'):ripristina;
+    if(f){f.focus()}
+  }
+  function modifica(op){
+    var box=op.querySelector('.op-azioni');var t=op.querySelector('.op-titolo');
+    var id='mod-'+op.dataset.codice;
+    box.innerHTML='';
+    var campo=el('div',{'class':'campo'});
+    campo.append(el('label',{'for':id},'Testo dell’operazione'));
+    var input=el('input',{id:id,type:'text',value:t.textContent,autocomplete:'off'});
+    campo.append(input);
+    var s=el('button',{type:'button','class':'mini mini--piena'},'Salva');
+    var x=el('button',{type:'button','class':'mini mini--testo'},'Annulla');
+    s.addEventListener('click',function(){var v=input.value.trim();if(v&&v!==t.textContent){t.textContent=v;t.classList.add('modificato');dici('Testo modificato. L’operazione resta da approvare.')}azioni(op);op.querySelector('.op-azioni .mini--piena').focus()});
+    x.addEventListener('click',function(){azioni(op);op.querySelectorAll('.op-azioni .mini')[1].focus()});
+    input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();s.click()}if(e.key==='Escape'){e.preventDefault();x.click()}});
+    box.append(campo,s,x);input.focus();input.select();
+  }
+  function rifiuta(op){
+    var box=op.querySelector('.op-azioni');var id='rif-'+op.dataset.codice;var idErr=id+'-errore';
+    box.innerHTML='';
+    var campo=el('div',{'class':'campo'});
+    campo.append(el('label',{'for':id},'Motivo del rifiuto'));
+    var input=el('input',{id:id,type:'text',autocomplete:'off','aria-describedby':idErr,required:''});
+    var err=el('p',{id:idErr,'class':'errore'});
+    campo.append(input,err);
+    var c=el('button',{type:'button','class':'mini mini--piena'},'Conferma il rifiuto');
+    var x=el('button',{type:'button','class':'mini mini--testo'},'Annulla');
+    c.addEventListener('click',function(){
+      var v=input.value.trim();
+      if(!v){err.textContent='Scrivi il motivo del rifiuto.';input.setAttribute('aria-invalid','true');input.focus();return}
+      op.dataset.stato='rifiutata';box.innerHTML='';
+      var esito=op.querySelector('.op-esito');
+      esito.innerHTML=icona('i-no')+'<span></span>';
+      esito.querySelector('span').textContent='Rifiutata: «'+v+'». Non entra nel registro.';
+      dici('Operazione rifiutata. Non entra nel registro.');
+      aggiornaPiede();
+      var prossima=ops.filter(function(o){return o.dataset.stato==='in-attesa'})[0];
+      (prossima?prossima.querySelector('.op-azioni .mini--piena'):ripristina).focus();
+    });
+    x.addEventListener('click',function(){azioni(op);op.querySelector('.op-azioni .mini--testo').focus()});
+    input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();c.click()}if(e.key==='Escape'){e.preventDefault();x.click()}});
+    box.append(campo,c,x);input.focus();
+  }
+  ops.forEach(azioni);
+  ripristina.addEventListener('click',function(){
+    ops.forEach(function(op,i){
+      op.dataset.stato='in-attesa';
+      var t=op.querySelector('.op-titolo');t.textContent=iniziale[i];t.classList.remove('modificato');
+      op.querySelector('.ts').setAttribute('data-look','neutral');
+      op.querySelector('.chip').hidden=true;
+      op.querySelector('.op-esito').innerHTML='';
+      azioni(op);
+    });
+    aggiornaPiede();dici('Esempio ripristinato: due operazioni da revisionare.');
+    ops[0].querySelector('.op-azioni .mini--piena').focus();
+  });
+})();
+</script>
 </body>
 </html>
