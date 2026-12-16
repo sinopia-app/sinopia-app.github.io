@@ -10,11 +10,11 @@
 <style>
 :root{--carta:#F4EFE6;--intonaco:#E9E3D6;--foglio:#FBF8F2;--ink:#121212;--ink2:#4A453D;--giunto:#CFC6B5;--sinopia:#A83A22}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--carta);overflow:hidden}
+html,body{height:100%;background:var(--carta);overflow:hidden;touch-action:manipulation}
 body{transition:background-color .5s ease}
 body.dark .stage{background:var(--ink)}
 ::selection{background:var(--sinopia);color:var(--carta)}
-.stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;}
+.stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;}
 .s{position:absolute;inset:0;background:var(--carta);color:var(--ink);font-family:Archivo,sans-serif;font-size:21px;line-height:1.45;padding:72px 88px 110px;display:none;flex-direction:column;gap:40px}
 .s.on{display:flex;z-index:2}
 .s.prev{display:flex;z-index:1}
@@ -323,6 +323,13 @@ function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);stage.style.tra
 addEventListener('resize',fit);fit();
 addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);});
 addEventListener('click',e=>{if(e.target.closest('a'))return;show(cur+(e.clientX>innerWidth/3?1:-1))});
+// tocco: tap a destra avanti, a sinistra indietro; scorrimento orizzontale come sfogliare
+let tx=null,ty=0,lx=0,ly=0;
+addEventListener('touchstart',e=>{if(e.touches.length>1){tx=null;return}const t=e.touches[0];tx=lx=t.clientX;ty=ly=t.clientY},{passive:true});
+addEventListener('touchmove',e=>{if(e.touches.length>1){tx=null;return}const t=e.touches[0];lx=t.clientX;ly=t.clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null||e.target.closest('a'))return;const dx=lx-tx,dy=ly-ty;tx=null;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();show(cur+(dx<0?1:-1))}
+  else if(Math.abs(dx)<12&&Math.abs(dy)<12){e.preventDefault();show(cur+(lx>innerWidth/3?1:-1))}},{passive:false});
 const groups='.rows li,.costs li,.finale-h span,.finale-sub,.sources>div,.els>div,.lanes>div,.pz,.steps4>div,.gains>div,.moments>div,.roles>div,.loop>div,.next li,.plain li,.tree .row,.who,.doc h4,.doc .op,.need,.cols3>div,.chat>p,.bay,.mega2 span,.inline li,.cover-text>p,.head2 .lead,.aside-line';
 document.querySelectorAll(groups).forEach(el=>{el.classList.add('st');el.style.setProperty('--i',[...el.parentNode.children].filter(c=>c.matches(groups)).indexOf(el))});
 document.querySelectorAll('.box.on').forEach((el,k)=>el.style.setProperty('--i',[...el.closest('.agenda').querySelectorAll('.box.on')].indexOf(el)));
